@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Bread &amp; Circuses | Oliver's Projects</title>
+<link rel="icon" href="favicon.png">
+<style>
+  html,body{margin:0;height:100%;background:#140b05;overflow:hidden;font-family:Georgia,'Times New Roman',serif;color:#f3e3c3}
+  #backbar{position:fixed;top:0;left:0;right:0;height:36px;display:flex;align-items:center;padding:0 14px;background:#0d0603;z-index:20}
+  #backbar a{color:#e8c98a;text-decoration:none;font-size:15px;font-weight:bold}
+  #backbar a:hover{color:#fff3d0}
+  #game{position:absolute;left:50%;top:calc(50% + 18px);width:960px;height:840px;transform-origin:50% 50%;background:#1d1008;box-shadow:0 0 60px #000}
+  #hud{height:60px;display:flex;align-items:center;gap:18px;padding:0 16px;background:linear-gradient(#4a1d5e,#2c0f3a);border-bottom:3px solid #c9a227;box-sizing:border-box}
+  .stat{display:flex;flex-direction:column;font-size:12px;letter-spacing:1px;color:#e8c98a}
+  .stat b{font-size:22px;color:#fff3d0}
+  .bar{width:150px;height:14px;background:#1a0a22;border:1px solid #c9a227;border-radius:7px;overflow:hidden;margin-top:3px}
+  .bar i{display:block;height:100%;transition:width .5s}
+  #taxes{margin-left:auto;display:flex;gap:4px;align-items:center;font-size:12px;color:#e8c98a}
+  #taxes button{font:inherit;font-size:12px;padding:5px 9px;background:#2a1233;color:#f3e3c3;border:1px solid #c9a227;border-radius:4px;cursor:pointer}
+  #taxes button.on{background:#c9a227;color:#2a1233;font-weight:bold}
+  canvas{display:block;width:960px;height:600px}
+  #cards{height:180px;display:flex;gap:8px;padding:10px 10px;box-sizing:border-box;background:linear-gradient(#3a2414,#1d1008);border-top:3px solid #c9a227}
+  .card{flex:1;background:linear-gradient(#f4e4c1,#d9c08e);color:#3a1d0b;border-radius:8px;padding:7px 6px;text-align:center;cursor:pointer;position:relative;border:2px solid #8a6a2a;transition:transform .12s;display:flex;flex-direction:column;align-items:center}
+  .card:hover{transform:translateY(-4px);border-color:#4a1d5e}
+  .card .ic{font-size:30px;line-height:36px}
+  .card .nm{font-weight:bold;font-size:13px;margin:2px 0}
+  .card .ds{font-size:10px;line-height:1.2}
+  .card .cs{font-weight:bold;font-size:13px;color:#7a1010}
+  .card .gn{font-size:10px;color:#2d5a1a;margin-top:auto}
+  .card.off{opacity:.45;cursor:not-allowed;transform:none}
+  .card .bored{position:absolute;top:4px;right:4px;font-size:9px;background:#7a1010;color:#fff;padding:1px 4px;border-radius:3px}
+  .card.rest{flex:.7;background:linear-gradient(#cfc3a8,#a99d84)}
+  .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,4,2,.72);z-index:5}
+  .hidden{display:none!important}
+  .scroll{width:560px;background:linear-gradient(#f6e7c6,#e2c994);color:#2e1708;border-radius:6px;padding:26px 34px;box-shadow:0 10px 40px #000;border:3px solid #8a6a2a;text-align:center}
+  .scroll h1{margin:0;font-size:46px;letter-spacing:3px;color:#4a1d5e}
+  .scroll h2{margin:4px 0 12px;font-size:16px;letter-spacing:4px;color:#8a6a2a;font-weight:normal}
+  .scroll p{font-size:15px;line-height:1.5;margin:8px 0}
+  .scroll .head{font-size:24px;font-weight:bold;line-height:1.2;margin:10px 0 6px;text-transform:uppercase;color:#4a1d5e}
+  .scroll .quote{font-style:italic;font-size:14px;color:#5a3a1a}
+  .scroll table{margin:12px auto 0;font-size:14px;border-collapse:collapse;min-width:300px}
+  .scroll td{padding:3px 10px;border-bottom:1px dotted #a88a52;text-align:left}
+  .scroll td.v{text-align:right;font-weight:bold}
+  .pos{color:#2d6a1a}.neg{color:#9a1010}
+  .btn{font:inherit;font-size:18px;margin-top:18px;padding:10px 30px;background:#4a1d5e;color:#f6e7c6;border:2px solid #c9a227;border-radius:6px;cursor:pointer;letter-spacing:2px}
+  .btn:hover{background:#5e2876}
+  #faceRow{display:flex;gap:10px;align-items:center;justify-content:center;margin-top:6px}
+  .btn.small{font-size:14px;padding:6px 14px;margin-top:0;letter-spacing:1px;display:inline-block}
+  #facePrev{width:56px;height:56px;border-radius:50%;object-fit:cover;border:3px solid #c9a227}
+  #gzFace,#enFace{width:110px;height:110px;border-radius:50%;object-fit:cover;border:5px solid #c9a227;box-shadow:0 0 0 3px #4a1d5e;display:block;margin:6px auto 0}
+  input{font:inherit;font-size:18px;padding:6px 10px;border:2px solid #8a6a2a;border-radius:5px;background:#fff8e6;text-align:center;width:220px}
+</style>
+</head>
+<body>
+<div id="backbar"><a href="index.html">← Oliver's Projects</a></div>
+<div id="game">
+  <div id="hud">
+    <div class="stat">DAY<b id="day">1 / 30</b></div>
+    <div class="stat">TREASURY<b id="gold">1000</b></div>
+    <div class="stat">CROWD FAVOUR<div class="bar"><i id="popBar" style="background:linear-gradient(90deg,#c0392b,#e8c040,#3fa34d)"></i></div></div>
+    <div class="stat">SENATE RESPECT<div class="bar"><i id="senBar" style="background:linear-gradient(90deg,#6b2a7a,#b07ad0)"></i></div></div>
+    <div id="taxes">TAXES
+      <button data-t="0">Low</button><button data-t="1" class="on">Fair</button><button data-t="2">Heavy</button>
+    </div>
+  </div>
+  <canvas id="c"></canvas>
+  <div id="cards"></div>
+
+  <div id="start" class="overlay">
+    <div class="scroll">
+      <h2>THE COLOSSEUM · ROME · AD 80</h2>
+      <h1>BREAD &amp; CIRCUSES</h1>
+      <p>You are the <b>Emperor</b>. The people love a show, and a show proves how rich and mighty Rome is.</p>
+      <p>Spend your treasury on spectacles: gladiators, exotic beasts, treasure parades, flooded-arena sea battles and gifts thrown to the crowd. Keep the <b>crowd</b> cheering and the <b>Senate</b> impressed for <b>30 days</b>.</p>
+      <p style="font-size:13px">The crowd gets bored of seeing the same show again. Heavy taxes fill the treasury, but the people hate them.</p>
+      <p>Your imperial name:<br><input id="ename" value="Caesar" maxlength="16"></p>
+      <div id="faceRow"><img id="facePrev" class="hidden" alt="Your face"><label class="btn small" for="faceFile">📷 Put your face in the game</label><input type="file" id="faceFile" accept="image/*" capture="user" hidden><button class="btn small hidden" id="faceClear">✕ Remove</button></div>
+      <button class="btn" id="go">AVE! BEGIN THE GAMES</button>
+    </div>
+  </div>
+
+  <div id="gazette" class="overlay hidden">
+    <div class="scroll">
+      <h2 id="gzDay">ACTA DIURNA · THE DAILY NEWS OF ROME</h2>
+      <img id="gzFace" class="hidden" alt="">
+      <div class="head" id="gzHead"></div>
+      <div class="quote" id="gzQuote"></div>
+      <p id="gzEvent"></p>
+      <table id="gzTable"></table>
+      <button class="btn" id="gzNext">NEXT DAY ▸</button>
+    </div>
+  </div>
+
+  <div id="ending" class="overlay hidden">
+    <div class="scroll">
+      <h2 id="enSub">THE JUDGEMENT OF HISTORY</h2>
+      <img id="enFace" class="hidden" alt="">
+      <h1 id="enTitle"></h1>
+      <p id="enText"></p>
+      <table id="enTable"></table>
+      <button class="btn" id="again">RULE AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+"use strict";
+// ---------- layout ----------
+const game = document.getElementById('game');
+function fit(){ const s = Math.min(innerWidth/960, (innerHeight-36)/840); game.style.transform=`translate(-50%,-50%) scale(${s})`; }
+addEventListener('resize', fit); fit();
+
+const W = 960, H = 600, DPR = Math.min(2, window.devicePixelRatio || 1);
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+cv.width = W*DPR; cv.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+const AX = 480, AY = 340, ARX = 300, ARY = 165;
+const rnd = (a,b)=>a+Math.random()*(b-a), pick = a=>a[Math.floor(Math.random()*a.length)];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+// ---------- audio ----------
+let AC=null, master=null;
+function initAudio(){ if(AC) return; try{ AC=new (window.AudioContext||window.webkitAudioContext)(); master=AC.createGain(); master.gain.value=.5; master.connect(AC.destination);}catch(e){AC=null} }
+function tone(f,d,type='square',v=.15,slide=1,delay=0){ if(!AC)return; const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(slide!==1)o.frequency.exponentialRampToValueAtTime(Math.max(30,f*slide),t+d); g.gain.setValueAtTime(v,t); g.gain.exponentialRampToValueAtTime(.001,t+d); o.connect(g); g.connect(master); o.start(t); o.stop(t+d+.05); }
+function noise(d,freq,v,q=.8,delay=0){ if(!AC)return; const t=AC.currentTime+delay,n=Math.floor(AC.sampleRate*d),b=AC.createBuffer(1,n,AC.sampleRate),c=b.getChannelData(0); for(let i=0;i<n;i++){const e=i/n; c[i]=(Math.random()*2-1)*Math.min(1,e*8)*(1-e);} const s=AC.createBufferSource(); s.buffer=b; const f=AC.createBiquadFilter(); f.type='bandpass'; f.frequency.value=freq; f.Q.value=q; const g=AC.createGain(); g.gain.value=v; s.connect(f); f.connect(g); g.connect(master); s.start(t); }
+const sfx={
+  roar(){ noise(2.2,700,1.2,.5); noise(2,1400,.5,.6,.1); },
+  boo(){ tone(140,1.2,'sawtooth',.06,.7); noise(1.2,300,.5); },
+  clang(){ tone(1300,.18,'square',.07,.7); noise(.08,4500,.4); },
+  coin(){ tone(1500,.07,'square',.05); tone(2100,.12,'square',.05,1,.06); },
+  fanfare(){ [392,523,659,784].forEach((f,i)=>tone(f,.35,'sawtooth',.08,1,i*.16)); },
+  roarLion(){ tone(110,.8,'sawtooth',.12,.5); noise(.8,300,.4); },
+  trumpet(){ tone(180,.9,'sawtooth',.1,1.3); noise(.6,500,.2); },
+  splash(){ noise(.7,900,.8,.4); },
+  thud(){ tone(80,.3,'sine',.3,.5); }
+};
+
+// ---------- state ----------
+const TAX=[{name:'Low',gold:150,pop:+1},{name:'Fair',gold:320,pop:0},{name:'Heavy',gold:560,pop:-5}];
+const SHOWS=[
+  {id:'duel',name:'Gladiator Duel',ic:'⚔️',cost:150,pop:6,sen:0,ds:'Two famous champions clash on the sand.',
+    head:['Blades flash as {E} hosts thrilling duel','Crowd roars for {E}\'s champions'],q:['"The finest fight I have ever seen!" says a baker from the Aventine.']},
+  {id:'bread',name:'Free Bread',ic:'🍞',cost:200,pop:7,sen:-1,ds:'Loaves thrown into every row of the stands.',
+    head:['No Roman goes hungry under {E}','{E} feeds the city with own hands'],q:['"Bread AND a show? Truly a golden age," says a happy citizen.']},
+  {id:'gifts',name:'Shower of Gifts',ic:'🪙',cost:300,pop:10,sen:0,ds:'Coins and prize tokens rain down on the crowd.',
+    head:['Gold falls from the sky at the Colosseum','{E}\'s generosity knows no limit'],q:['"I caught a token for a whole roast pig!" cries a lucky fan.']},
+  {id:'lions',name:'Lion Hunt',ic:'🦁',cost:350,pop:11,sen:1,ds:'Lions from Africa chased by expert hunters.',
+    head:['Beasts of Africa bow to Rome','{E} brings the wild to the city'],q:['"Only Rome could gather such beasts," says a visiting Greek.']},
+  {id:'parade',name:'Treasure Parade',ic:'🏆',cost:500,pop:12,sen:6,ds:'Wagons of conquered gold roll around the arena.',
+    head:['Riches of the world paraded before the people','Mountains of gold prove Rome\'s might'],q:['"I have never seen so much gold in one place!" gasps a senator.']},
+  {id:'elephants',name:'Elephants',ic:'🐘',cost:700,pop:16,sen:4,ds:'Giant beasts from the edge of the world.',
+    head:['Elephants march for {E}!','The whole world sends its wonders to Rome'],q:['"They are as big as houses!" says a stunned child.']},
+  {id:'statue',name:'Golden Statue',ic:'👑',cost:900,pop:3,sen:-4,ds:'A shining statue of YOU. +2 favour every day after.',
+    head:['Golden {E} now gazes over the arena','A statue worthy of a god unveiled'],q:['"Is it... a bit much?" mutters one senator.']},
+  {id:'naval',name:'Sea Battle',ic:'⛵',cost:1400,pop:28,sen:6,ds:'Flood the arena! Real warships clash.',
+    head:['Arena becomes a SEA in miracle of {E}','Warships battle inside the Colosseum!'],q:['"I will tell my grandchildren about this day," says a weeping fisherman.']},
+];
+const EVENTS=[
+  {t:'Victory in Britannia! A wagon train of tribute arrives.',gold:400,sen:3},
+  {t:'A fire breaks out in the Subura. The people are worried.',pop:-6},
+  {t:'A grain ship is lost at sea. Bread prices rise.',pop:-5},
+  {t:'A senator writes rude poems about you.',sen:-5},
+  {t:'A rich merchant pays for part of your games.',gold:250},
+  {t:'A rival general returns to Rome a hero.',pop:-4,sen:-3},
+  {t:'An eagle circles the palace. A good omen!',pop:4},
+  {t:'Silver found in a Spanish mine!',gold:350},
+  {t:'Ambassadors from Parthia admire your city.',sen:5},
+];
+let S;
+function newState(name){ return {name, day:1, gold:1000, pop:50, sen:50, tax:1, last:[], statues:0, phase:'start', spentToday:0, showToday:null, gainPop:0, gainSen:0}; }
+S = newState('Caesar');
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+const cardsEl=$('cards');
+function boredCount(id){ return S.last.filter(x=>x===id).length; }
+function buildCards(){
+  cardsEl.innerHTML='';
+  for(const sh of SHOWS){
+    const d=document.createElement('div'); d.className='card';
+    const b=boredCount(sh.id), mult=Math.pow(.5,b);
+    d.innerHTML=`${b?`<span class="bored">BORED ×${b}</span>`:''}<div class="ic">${sh.ic}</div><div class="nm">${sh.name}</div><div class="ds">${sh.ds}</div><div class="gn">+${Math.round(sh.pop*mult)} favour${sh.sen?` · ${sh.sen>0?'+':''}${sh.sen} senate`:''}</div><div class="cs">${sh.cost} gold</div>`;
+    if(S.gold<sh.cost||S.phase!=='choose') d.classList.add('off');
+    d.onclick=()=>{ if(S.phase==='choose'&&S.gold>=sh.cost) stageShow(sh); };
+    cardsEl.appendChild(d);
+  }
+  const r=document.createElement('div'); r.className='card rest';
+  r.innerHTML=`<div class="ic">🏛️</div><div class="nm">No Games</div><div class="ds">Save your gold. The crowd will grumble.</div><div class="cs">0 gold</div>`;
+  if(S.phase!=='choose') r.classList.add('off');
+  r.onclick=()=>{ if(S.phase==='choose'){ S.showToday=null; S.gainPop=-2; S.gainSen=0; endDay(); } };
+  cardsEl.appendChild(r);
+}
+function updHud(){
+  $('day').textContent=`${Math.min(S.day,30)} / 30`;
+  $('gold').textContent=Math.round(dispGold);
+  $('popBar').style.width=clamp(S.pop,0,100)+'%';
+  $('senBar').style.width=clamp(S.sen,0,100)+'%';
+  document.querySelectorAll('#taxes button').forEach(b=>b.classList.toggle('on',+b.dataset.t===S.tax));
+}
+document.querySelectorAll('#taxes button').forEach(b=>b.onclick=()=>{ S.tax=+b.dataset.t; updHud(); });
+let dispGold=1000;
+
+$('go').onclick=()=>{ initAudio(); const n=$('ename').value.trim()||'Caesar'; S=newState(n); dispGold=S.gold; statues.length=0; $('start').classList.add('hidden'); S.phase='choose'; buildCards(); updHud(); sfx.fanfare(); cheer=90; };
+$('again').onclick=()=>{ $('ending').classList.add('hidden'); $('start').classList.remove('hidden'); S.phase='start'; };
+$('gzNext').onclick=()=>{ $('gazette').classList.add('hidden'); if(checkEnd()) return; S.phase='choose'; buildCards(); updHud(); };
+
+// ---------- crowd ----------
+const crowd=[];
+const TUNICS=['#c0392b','#e8e0d0','#d9a441','#3a6ea5','#6b8e23','#8e44ad','#d35400','#bdb09a','#7f8c8d','#a0522d'];
+const SKIN=['#f1c9a5','#e0ac80','#c68642','#8d5524','#f5d6b8'];
+(function makeCrowd(){
+  for(let row=0;row<8;row++){
+    const rx=ARX+34+row*17, ry=ARY+30+row*14, per=2*Math.PI*Math.sqrt((rx*rx+ry*ry)/2), n=Math.floor(per/13);
+    for(let i=0;i<n;i++){
+      const a=i/n*Math.PI*2+(row%2)*0.02;
+      const x=AX+Math.cos(a)*rx, y=AY+Math.sin(a)*ry;
+      if(y<44||y>H+6||x<-6||x>W+6) continue;
+      // emperor box at top
+      if(Math.abs(a-Math.PI*1.5)<0.17 && row<6) continue;
+      // gates
+      if((Math.abs(a)<0.07||Math.abs(a-Math.PI)<0.07) && row<2) continue;
+      crowd.push({x,y,a,row,tunic:pick(TUNICS),skin:pick(SKIN),ph:Math.random()*6.28,sp:rnd(.08,.16),jump:0,angry:Math.random()});
+    }
+  }
+  crowd.sort((p,q)=>p.y-q.y);
+})();
+const BOX={x:AX,y:AY-ARY-58};
+
+// ---------- static background ----------
+const bg=document.createElement('canvas'); bg.width=W*DPR; bg.height=H*DPR;
+(function drawBg(){
+  const g=bg.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0);
+  g.fillStyle='#5a4632'; g.fillRect(0,0,W,H);
+  // outer stands tiers
+  for(let row=9;row>=0;row--){
+    g.beginPath(); g.ellipse(AX,AY,ARX+30+row*17+10,ARY+26+row*14+9,0,0,Math.PI*2);
+    g.fillStyle=row%2?'#a08a6c':'#b49c7c'; g.fill();
+  }
+  // radial stairways
+  g.strokeStyle='rgba(70,50,30,.35)'; g.lineWidth=3;
+  for(let k=0;k<20;k++){ const a=k/20*Math.PI*2; g.beginPath(); g.moveTo(AX+Math.cos(a)*(ARX+30),AY+Math.sin(a)*(ARY+26)); g.lineTo(AX+Math.cos(a)*(ARX+200),AY+Math.sin(a)*(ARY+170)); g.stroke(); }
+  // podium wall
+  g.beginPath(); g.ellipse(AX,AY,ARX+26,ARY+22,0,0,Math.PI*2); g.fillStyle='#e6dccb'; g.fill();
+  g.beginPath(); g.ellipse(AX,AY,ARX+14,ARY+12,0,0,Math.PI*2); g.fillStyle='#6d2b2b'; g.fill();
+  // marble trim with red/gold banners (show off!)
+  for(let k=0;k<28;k++){ const a=k/28*Math.PI*2+.05; const x=AX+Math.cos(a)*(ARX+20), y=AY+Math.sin(a)*(ARY+17);
+    g.save(); g.translate(x,y); g.rotate(a+Math.PI/2); g.fillStyle=k%2?'#7a1a1a':'#c9a227'; g.fillRect(-5,-4,10,9); g.restore(); }
+  // sand
+  const sg=g.createRadialGradient(AX,AY-30,20,AX,AY,ARX); sg.addColorStop(0,'#f0d9a6'); sg.addColorStop(1,'#d8b878');
+  g.beginPath(); g.ellipse(AX,AY,ARX+6,ARY+5,0,0,Math.PI*2); g.fillStyle=sg; g.fill();
+  // rake marks
+  g.strokeStyle='rgba(160,120,60,.18)'; g.lineWidth=1;
+  for(let k=1;k<9;k++){ g.beginPath(); g.ellipse(AX,AY,ARX*k/9,ARY*k/9,0,0,Math.PI*2); g.stroke(); }
+  // gates
+  for(const s of [-1,1]){ g.fillStyle='#2a1a10'; g.beginPath(); g.ellipse(AX+s*(ARX+12),AY,12,26,0,0,Math.PI*2); g.fill();
+    g.strokeStyle='#c9a227'; g.lineWidth=2; g.stroke(); }
+  // emperor's box (pulvinar)
+  const bx=BOX.x, by=BOX.y;
+  g.fillStyle='#e9e0cf'; g.fillRect(bx-62,by-30,124,70);
+  g.fillStyle='#4a1d5e'; g.fillRect(bx-56,by-24,112,58);
+  g.fillStyle='#c9a227'; for(let k=0;k<6;k++) g.fillRect(bx-56+k*22,by-34,10,12);
+  g.fillStyle='#f3e8d5'; for(let k=0;k<5;k++) g.fillRect(bx-52+k*25,by+30,6,10);
+  // awning stripes
+  for(let k=0;k<8;k++){ g.fillStyle=k%2?'#7a1a1a':'#c9a227'; g.beginPath(); g.moveTo(bx-62+k*15.5,by-30); g.lineTo(bx-62+(k+1)*15.5,by-30); g.lineTo(bx-62+(k+.5)*15.5,by-20); g.fill(); }
+})();
+
+// ---------- entities ----------
+let actors=[], parts=[], flyers=[], floaters=[], statues=[];
+let cheer=0, booT=0, tick=0, water=0, waterTarget=0, show=null, shake=0;
+
+function part(x,y,o){ parts.push(Object.assign({x,y,vx:rnd(-1,1),vy:rnd(-1,1),g:0,life:40,max:40,s:3,c:'#fff',shape:'c'},o)); }
+function floatText(x,y,t,c='#fff3d0',size=20){ floaters.push({x,y,t,c,size,life:110}); }
+function throwTo(kind, target, delay=0){ flyers.push({kind,sx:BOX.x+rnd(-40,40),sy:BOX.y+10,t:-delay,dur:rnd(50,75),tgt:target,spin:rnd(-.3,.3)}); }
+
+// --- drawing helpers ---
+function shadow(x,y,rx,ry){ ctx.fillStyle='rgba(0,0,0,.22)'; ctx.beginPath(); ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2); ctx.fill(); }
+function drawGlad(x,y,face,col,pose=0,sw=0,kneel=false){
+  shadow(x,y+6,15,7);
+  ctx.save(); ctx.translate(x,y); ctx.rotate(face);
+  if(kneel){ ctx.globalAlpha=.85; }
+  // shield
+  ctx.fillStyle=col; ctx.strokeStyle='#c9a227'; ctx.lineWidth=2;
+  ctx.beginPath(); ctx.roundRect(6,-19,9,20,3); ctx.fill(); ctx.stroke();
+  // sword
+  ctx.save(); ctx.translate(4,9); ctx.rotate(kneel?1.4:(0.7-sw*1.9));
+  ctx.strokeStyle='#ddd'; ctx.lineWidth=3.5; ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(26,0); ctx.stroke();
+  ctx.strokeStyle='#8a6a2a'; ctx.lineWidth=5; ctx.beginPath(); ctx.moveTo(-2,0); ctx.lineTo(4,0); ctx.stroke();
+  ctx.restore();
+  // body
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(0,0,12,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=1.5; ctx.stroke();
+  // helmet + crest
+  ctx.fillStyle='#c4c4cc'; ctx.beginPath(); ctx.arc(2,0,7,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle=pose?'#c9a227':'#b22'; ctx.lineWidth=4; ctx.beginPath(); ctx.moveTo(-6,0); ctx.lineTo(8,0); ctx.stroke();
+  ctx.restore();
+}
+function drawLion(x,y,face,step){
+  shadow(x,y+6,22,8);
+  ctx.save(); ctx.translate(x,y); ctx.rotate(face);
+  ctx.strokeStyle='#a87a3a'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(-20,0); ctx.quadraticCurveTo(-30,Math.sin(step)*8,-34,Math.sin(step*1.3)*6); ctx.stroke();
+  ctx.fillStyle='#b8843f'; for(const [lx,ly,o] of [[8,-8,0],[8,8,3],[-12,-8,3],[-12,8,0]]){ ctx.beginPath(); ctx.ellipse(lx+Math.sin(step+o)*4,ly*1.1,5,3,0,0,7); ctx.fill(); }
+  ctx.fillStyle='#d4a15a'; ctx.beginPath(); ctx.ellipse(-4,0,19,10,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#7a4a1c'; ctx.beginPath(); ctx.arc(13,0,12,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#e0b06a'; ctx.beginPath(); ctx.arc(16,0,7,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+function drawElephant(x,y,face,step){
+  shadow(x,y+10,36,13);
+  ctx.save(); ctx.translate(x,y); ctx.rotate(face);
+  ctx.fillStyle='#7d7d84'; for(const [lx,ly,o] of [[14,-14,0],[14,14,3],[-16,-14,3],[-16,14,0]]){ ctx.beginPath(); ctx.ellipse(lx+Math.sin(step+o)*5,ly,8,6,0,0,7); ctx.fill(); }
+  ctx.fillStyle='#9a9aa2'; ctx.beginPath(); ctx.ellipse(0,0,32,19,0,0,Math.PI*2); ctx.fill();
+  // ears
+  ctx.fillStyle='#8a8a92'; ctx.beginPath(); ctx.ellipse(22,-14,10,13,.5,0,7); ctx.fill(); ctx.beginPath(); ctx.ellipse(22,14,10,13,-.5,0,7); ctx.fill();
+  ctx.fillStyle='#a5a5ad'; ctx.beginPath(); ctx.arc(30,0,11,0,7); ctx.fill();
+  // trunk
+  ctx.strokeStyle='#9a9aa2'; ctx.lineWidth=6; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(38,0); ctx.quadraticCurveTo(50,Math.sin(step*.7)*10,56,Math.sin(step*.7)*14); ctx.stroke(); ctx.lineCap='butt';
+  // tusks
+  ctx.strokeStyle='#fffbe8'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(36,-5); ctx.lineTo(46,-9); ctx.moveTo(36,5); ctx.lineTo(46,9); ctx.stroke();
+  // royal blanket
+  ctx.fillStyle='#4a1d5e'; ctx.fillRect(-14,-15,22,30); ctx.fillStyle='#c9a227'; ctx.fillRect(-14,-15,22,4); ctx.fillRect(-14,11,22,4);
+  // rider
+  ctx.fillStyle='#c0392b'; ctx.beginPath(); ctx.arc(-2,0,7,0,7); ctx.fill(); ctx.fillStyle='#e0ac80'; ctx.beginPath(); ctx.arc(0,0,4,0,7); ctx.fill();
+  ctx.restore();
+}
+function drawWagon(x,y,step){
+  shadow(x,y+12,34,10);
+  ctx.save(); ctx.translate(x,y);
+  ctx.fillStyle='#3a2414'; for(const wx of [-20,20]) for(const wy of [-15,15]){ ctx.beginPath(); ctx.ellipse(wx,wy,8,3,0,0,7); ctx.fill(); }
+  ctx.fillStyle='#7a4a24'; ctx.fillRect(-30,-14,60,28); ctx.strokeStyle='#c9a227'; ctx.lineWidth=2; ctx.strokeRect(-30,-14,60,28);
+  // gold pile
+  for(let i=0;i<14;i++){ const gx=-22+(i%7)*7.5, gy=-6+Math.floor(i/7)*9; ctx.fillStyle=i%3?'#f0c419':'#ffe066'; ctx.beginPath(); ctx.arc(gx,gy-Math.floor(i/7)*2,5,0,7); ctx.fill(); }
+  ctx.fillStyle='#c0392b'; ctx.fillRect(-8,-24,16,8); // jewel chest
+  if(step%40<4){ part(x+rnd(-25,25),y+rnd(-15,10),{c:'#fff7b0',life:20,max:20,s:2.5,vy:-1,shape:'star'}); }
+  ctx.restore();
+}
+function drawSoldier(x,y,step,standard){
+  shadow(x,y+5,9,4);
+  ctx.save(); ctx.translate(x,y+Math.abs(Math.sin(step))*-1.5);
+  ctx.fillStyle='#a8261e'; ctx.beginPath(); ctx.ellipse(0,0,8,9,0,0,7); ctx.fill();
+  ctx.fillStyle='#b9b9c2'; ctx.beginPath(); ctx.arc(0,-1,5,0,7); ctx.fill();
+  ctx.fillStyle='#c0392b'; ctx.fillRect(-1,-8,2,6);
+  if(standard){ ctx.strokeStyle='#5a3a1a'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(6,4); ctx.lineTo(6,-30); ctx.stroke();
+    ctx.fillStyle='#7a1a1a'; ctx.fillRect(6,-30,18,13); ctx.fillStyle='#c9a227'; ctx.font='bold 8px Georgia'; ctx.fillText('SPQR',7,-21);
+    ctx.fillStyle='#f0c419'; ctx.beginPath(); ctx.arc(6,-33,3,0,7); ctx.fill(); }
+  ctx.restore();
+}
+function drawShip(x,y,face,sail,tilt=0,alpha=1){
+  ctx.save(); ctx.globalAlpha=alpha; ctx.translate(x,y); ctx.rotate(face);
+  ctx.fillStyle='rgba(255,255,255,.35)'; ctx.beginPath(); ctx.ellipse(-36,0,10,16,0,0,7); ctx.fill();
+  ctx.rotate(tilt);
+  ctx.fillStyle='#6b3e1e'; ctx.beginPath(); ctx.moveTo(-40,-12); ctx.lineTo(28,-12); ctx.lineTo(46,0); ctx.lineTo(28,12); ctx.lineTo(-40,12); ctx.quadraticCurveTo(-48,0,-40,-12); ctx.fill();
+  ctx.strokeStyle='#c9a227'; ctx.lineWidth=2; ctx.stroke();
+  ctx.strokeStyle='#4a2a12'; ctx.lineWidth=2; for(let k=-30;k<=20;k+=8){ ctx.beginPath(); ctx.moveTo(k,-12); ctx.lineTo(k-4,-22); ctx.moveTo(k,12); ctx.lineTo(k-4,22); ctx.stroke(); }
+  ctx.fillStyle=sail; ctx.beginPath(); ctx.moveTo(-6,-20); ctx.quadraticCurveTo(4,0,-6,20); ctx.lineTo(-10,20); ctx.lineTo(-10,-20); ctx.fill();
+  ctx.fillStyle='#ddd'; ctx.beginPath(); ctx.moveTo(46,0); ctx.lineTo(54,-3); ctx.lineTo(54,3); ctx.fill();
+  ctx.restore();
+}
+function drawStatue(x,y,s=1){
+  ctx.save(); ctx.translate(x,y); ctx.scale(s,s);
+  shadow(0,6,16,6);
+  ctx.fillStyle='#e9e0cf'; ctx.fillRect(-12,-6,24,12);
+  const gg=ctx.createLinearGradient(-8,-40,8,0); gg.addColorStop(0,'#fff3a0'); gg.addColorStop(.5,'#e8b923'); gg.addColorStop(1,'#a87b10');
+  ctx.fillStyle=gg; ctx.beginPath(); ctx.moveTo(-7,-6); ctx.lineTo(-5,-30); ctx.lineTo(5,-30); ctx.lineTo(7,-6); ctx.fill();
+  ctx.strokeStyle=gg; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(5,-26); ctx.lineTo(14,-40); ctx.stroke();
+  if(goldFace){ drawFaceHead(goldFace,0,-38,9); }
+  else { ctx.beginPath(); ctx.arc(0,-35,6,0,7); ctx.fill();
+  ctx.strokeStyle='#3fa34d'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(0,-37,6,Math.PI,0); ctx.stroke(); }
+  if(tick%30<2) part(x+rnd(-8,8)*s,y-30*s,{c:'#fff7b0',life:18,max:18,s:2,vy:-.5,shape:'star'});
+  ctx.restore();
+}
+const STATUE_SPOTS=[[AX-200,AY-80],[AX+200,AY-80],[AX-200,AY+90],[AX+200,AY+90],[AX,AY-120],[AX-110,AY+125],[AX+110,AY+125],[AX-250,AY+10],[AX+250,AY+10]];
+
+// ---------- shows ----------
+function stageShow(sh){
+  S.phase='show'; S.gold-=sh.cost; S.spentToday=sh.cost; S.showToday=sh;
+  const mult=Math.pow(.5,boredCount(sh.id));
+  S.gainPop=Math.round(sh.pop*mult); S.gainSen=sh.sen;
+  S.last.push(sh.id); if(S.last.length>3) S.last.shift();
+  floatText(BOX.x,BOX.y+50,`-${sh.cost} gold`,'#ffb0a0',18);
+  buildCards(); updHud();
+  actors=[]; show={id:sh.id,t:0,dur:300};
+  sfx.trumpet();
+  const L={x:AX-ARX+10,y:AY}, R={x:AX+ARX-10,y:AY};
+  switch(sh.id){
+    case 'duel': show.dur=330; actors=[{k:'glad',col:'#c0392b',ang:0},{k:'glad',col:'#2e6fd0',ang:Math.PI}]; break;
+    case 'lions': show.dur=360; for(let i=0;i<3;i++) actors.push({k:'lion',x:L.x-i*50,y:AY+rnd(-40,40),ph:rnd(0,6),step:0});
+      for(let i=0;i<2;i++) actors.push({k:'hunter',x:L.x-170-i*40,y:AY+rnd(-30,30),ph:rnd(0,6),step:0}); sfx.roarLion(); break;
+    case 'elephants': show.dur=420; for(let i=0;i<3;i++) actors.push({k:'ele',a:Math.PI+i*0.0,delay:i*55,step:0}); break;
+    case 'parade': show.dur=480; for(let i=0;i<10;i++) actors.push({k:i%3===1?'wagon':'sold',idx:i,delay:i*28,std:i%3===0,step:0}); sfx.fanfare(); break;
+    case 'gifts': show.dur=260; for(let i=0;i<46;i++) throwTo(Math.random()<.75?'coin':'token',pick(crowd),i*4); break;
+    case 'bread': show.dur=260; for(let i=0;i<42;i++) throwTo('bread',pick(crowd),i*4.5); break;
+    case 'statue': show.dur=240; { const sp=STATUE_SPOTS[statues.length%STATUE_SPOTS.length]; actors.push({k:'statue',x:sp[0],y:sp[1]}); } break;
+    case 'naval': show.dur=560; waterTarget=1; actors=[{k:'ship',side:-1,sail:'#c0392b'},{k:'ship',side:1,sail:'#2e6fd0'}]; break;
+  }
+}
+function updateShow(){
+  if(!show) return;
+  const t=++show.t, sid=show.id;
+  for(const a of actors){
+    if(a.k==='glad'){
+      // circle, then clash periodically
+      const cyc=t%50, lunge=cyc>34?Math.sin((cyc-34)/16*Math.PI):0;
+      a.ang+=0.025;
+      const r=48-lunge*30;
+      const i=actors.indexOf(a);
+      const base=actors[0].ang + (i? Math.PI:0);
+      a.x=AX+Math.cos(base)*r*1.3; a.y=AY+Math.sin(base)*r*.8;
+      a.face=Math.atan2(AY-a.y,AX-a.x); a.sw=lunge;
+      if(i===0 && cyc===42 && t<show.dur-60){ sfx.clang(); for(let k=0;k<12;k++) part(AX,AY,{vx:rnd(-3,3),vy:rnd(-3,3),c:pick(['#fff7b0','#ffd34d','#fff']),life:22,max:22,s:2.5}); shake=4; cheer=Math.max(cheer,25); }
+      if(t>show.dur-70){ a.kneel = (i===1); a.sw = i===0? -0.3:0; }
+    }
+    if(a.k==='lion'||a.k==='hunter'){
+      a.step+=0.35; const sp=a.k==='lion'?2.6:2.4;
+      a.x+=sp; a.y=AY+Math.sin(a.x/60+a.ph)*70;
+      a.face=Math.atan2(Math.cos(a.x/60+a.ph)*70/60,1);
+      if(a.x>AX+ARX+60 && t<show.dur-120){ a.x=AX-ARX-40-rnd(0,60); }
+      if(a.k==='lion' && Math.random()<.004) sfx.roarLion();
+      if(Math.random()<.2) part(a.x-10,a.y+6,{c:'rgba(200,170,110,.6)',vx:rnd(-1,0),vy:rnd(-.5,0),life:25,max:25,s:3});
+    }
+    if(a.k==='ele'){
+      if(t<a.delay){ a.x=-999; continue; }
+      a.step+=0.12; const tt=(t-a.delay);
+      a.a = Math.PI + tt*0.0105; // walk around ellipse from left gate, through bottom
+      const rr=.72; a.x=AX+Math.cos(a.a)*ARX*rr; a.y=AY-Math.sin(a.a)*ARY*rr;
+      a.face=Math.atan2(-Math.cos(a.a)*ARY,-Math.sin(a.a)*ARX)+Math.PI;
+      a.face=Math.atan2(-(Math.cos(a.a)*ARY), (-Math.sin(a.a)*ARX)) ;
+      if(Math.random()<.004) sfx.trumpet();
+    }
+    if(a.k==='wagon'||a.k==='sold'){
+      if(t<a.delay){ a.x=-999; continue; }
+      a.step+=0.2; const tt=t-a.delay;
+      a.x=AX-ARX-30+tt*1.55; a.y=AY+Math.sin(a.x/90)*20;
+      if(a.k==='wagon' && tt%30===0) sfx.coin();
+    }
+    if(a.k==='statue'){
+      a.s=Math.min(1.4,t/120*1.4);
+      if(t%6===0) part(a.x+rnd(-15,15),a.y-rnd(0,50)*a.s,{c:pick(['#fff7b0','#ffd34d']),vy:-1,life:30,max:30,s:3,shape:'star'});
+      if(t===125){ sfx.fanfare(); cheer=60; shake=3; }
+    }
+    if(a.k==='ship'){
+      const tt=t-70; if(tt<0){ a.x=-999; continue; }
+      const s=a.side;
+      if(tt<200){ // circle each other
+        const ang=tt*0.022 + (s<0?Math.PI:0);
+        a.x=AX+Math.cos(ang)*170; a.y=AY+Math.sin(ang)*85;
+        a.face=ang+Math.PI/2;
+      } else if(tt<260){ // charge to ram
+        const p=(tt-200)/60; const ang0=200*0.022+(s<0?Math.PI:0);
+        const sx=AX+Math.cos(ang0)*170, sy=AY+Math.sin(ang0)*85;
+        const tx=AX - s*30, ty=AY; a.x=sx+(tx-sx)*p; a.y=sy+(ty-sy)*p; a.face=Math.atan2(ty-sy,tx-sx);
+        if(tt===259 && s<0){ sfx.thud(); sfx.splash(); shake=8; cheer=80; for(let k=0;k<40;k++) part(AX,AY,{vx:rnd(-4,4),vy:rnd(-5,1),g:.15,c:pick(['#e8f6ff','#9fd3f0','#fff']),life:45,max:45,s:rnd(2,4)}); }
+      } else { // red ship sinks, blue victory lap
+        const p=Math.min(1,(tt-260)/120);
+        if(s<0){ a.tilt=p*.5; a.alpha=1-p; a.x+=0; }
+        else { a.face+=0.012; a.x+=Math.cos(a.face)*1.4; a.y+=Math.sin(a.face)*1.4; }
+      }
+      if(a.x>0 && Math.random()<.3) part(a.x-Math.cos(a.face)*40,a.y-Math.sin(a.face)*40,{c:'rgba(255,255,255,.7)',vx:0,vy:0,life:30,max:30,s:3});
+    }
+  }
+  if(sid==='naval' && t>show.dur-100) waterTarget=0;
+  if(t>=show.dur){ show=null; actors=[]; finishShow(); }
+}
+function finishShow(){
+  const g=S.gainPop;
+  cheer=150; sfx.roar(); shake=5;
+  floatText(AX,AY-20,`+${g} Crowd Favour`,'#b8ff9a',28);
+  if(S.gainSen) floatText(AX,AY+14,`${S.gainSen>0?'+':''}${S.gainSen} Senate`,S.gainSen>0?'#e0b8ff':'#ffb0a0',22);
+  if(S.showToday.id==='statue'){ const sp=STATUE_SPOTS[statues.length%STATUE_SPOTS.length]; statues.push({x:sp[0],y:sp[1]}); S.statues++; }
+  setTimeout(endDay,1500);
+}
+
+// ---------- day cycle ----------
+function endDay(){
+  S.phase='gazette';
+  const rows=[];
+  const taxG=TAX[S.tax].gold, taxP=TAX[S.tax].pop;
+  rows.push(['Taxes collected ('+TAX[S.tax].name+')',taxG,'gold']);
+  if(S.spentToday) rows.push(['Spent on the games',-S.spentToday,'gold']);
+  if(S.gainPop) rows.push([S.showToday?S.showToday.name:'No games today',S.gainPop,'favour']);
+  if(S.gainSen) rows.push(['Senate opinion of the show',S.gainSen,'senate']);
+  if(taxP) rows.push(['Feelings about taxes',taxP,'favour']);
+  if(S.statues) rows.push([`Your ${S.statues} golden statue${S.statues>1?'s':''}`,S.statues*2,'favour']);
+  rows.push(['The crowd forgets yesterday',-4,'favour']);
+  rows.push(['The Senate grows impatient',-1,'senate']);
+  let ev=null;
+  if(S.day>1 && Math.random()<.42){ ev=pick(EVENTS); if(ev.gold) rows.push(['News: '+(ev.gold>0?'windfall':'loss'),ev.gold,'gold']); if(ev.pop) rows.push(['News: the people react',ev.pop,'favour']); if(ev.sen) rows.push(['News: the Senate reacts',ev.sen,'senate']); }
+  const dG=taxG+((ev&&ev.gold)||0);
+  const dP=S.gainPop+taxP+S.statues*2-4+((ev&&ev.pop)||0);
+  const dS=S.gainSen-1+((ev&&ev.sen)||0);
+  S.gold+=dG; S.pop=clamp(S.pop+dP,0,100); S.sen=clamp(S.sen+dS,0,100);
+  if(S.gold<0){ S.gold=0; }
+  // gazette
+  const E=S.name;
+  let head, quote;
+  if(S.showToday){ head=pick(S.showToday.head).replace(/\{E\}/g,E); quote=pick(S.showToday.q); }
+  else { head=`${E} rests. Citizens ask: "Where are the games?"`; quote='"My children are bored," complains a mother from the Esquiline.'; }
+  $('gzDay').textContent=`ACTA DIURNA · DAY ${S.day} · THE DAILY NEWS OF ROME`;
+  $('gzFace').classList.toggle('hidden',!faceImg);
+  $('gzHead').textContent=head; $('gzQuote').textContent=quote;
+  $('gzEvent').innerHTML=ev?`<b>Also today:</b> ${ev.t}`:'';
+  $('gzTable').innerHTML=rows.map(([n,v,u])=>`<tr><td>${n}</td><td class="v ${v>=0?'pos':'neg'}">${v>0?'+':''}${v} ${u}</td></tr>`).join('')+
+    `<tr><td><b>Treasury</b></td><td class="v">${Math.round(S.gold)} gold</td></tr><tr><td><b>Crowd favour</b></td><td class="v">${S.pop}%</td></tr><tr><td><b>Senate respect</b></td><td class="v">${S.sen}%</td></tr>`;
+  S.day++;
+  updHud(); buildCards();
+  setTimeout(()=>$('gazette').classList.remove('hidden'), S.showToday?0:300);
+}
+function checkEnd(){
+  let title=null, text='', sub='THE JUDGEMENT OF HISTORY';
+  if(S.pop<=0){ title='RIOT!'; text=`The people of Rome storm the palace, shouting "Bread and circuses!" ${S.name} flees the city in a laundry cart.`; sub='YOUR REIGN HAS ENDED'; }
+  else if(S.sen<=0){ title='BETRAYED'; text=`The Senate votes to replace ${S.name}. Your statues are melted down for coins.`; sub='YOUR REIGN HAS ENDED'; }
+  else if(S.pop>=100){ title='DIVINE!'; text=`The crowd adores you so much that the Senate declares ${S.name} a god. Temples are built in your honour across the empire.`; sub='PERFECT VICTORY'; }
+  else if(S.day>30){
+    if(S.pop>=80){ title='PATER PATRIAE'; text=`"Father of the Fatherland!" ${S.name} will be remembered as the greatest showman Rome has ever known.`; }
+    else if(S.pop>=60){ title='BELOVED'; text=`The people cheer ${S.name}'s name in the streets. A fine reign.`; }
+    else if(S.pop>=40){ title='TOLERATED'; text=`Rome shrugs. ${S.name}'s games were... fine. Historians write a short paragraph.`; }
+    else { title='FORGOTTEN'; text=`Few remember ${S.name}. The next emperor throws far better parties.`; }
+  }
+  if(!title) return false;
+  S.phase='end'; buildCards();
+  $('enFace').classList.toggle('hidden',!faceImg);
+  $('enTitle').textContent=title; $('enText').textContent=text; $('enSub').textContent=sub;
+  $('enTable').innerHTML=`<tr><td>Days ruled</td><td class="v">${Math.min(S.day-1,30)}</td></tr><tr><td>Crowd favour</td><td class="v">${S.pop}%</td></tr><tr><td>Senate respect</td><td class="v">${S.sen}%</td></tr><tr><td>Treasury left</td><td class="v">${Math.round(S.gold)} gold</td></tr><tr><td>Golden statues</td><td class="v">${S.statues}</td></tr>`;
+  $('ending').classList.remove('hidden');
+  if(title==='RIOT!'||title==='BETRAYED'||title==='FORGOTTEN') sfx.boo(); else { sfx.fanfare(); sfx.roar(); }
+  return true;
+}
+
+// ---------- your face ----------
+let faceImg=null, goldFace=null, faceURL=null;
+function setFace(url){
+  faceURL=url;
+  if(!url){ faceImg=goldFace=null; try{localStorage.removeItem('colosseum_face')}catch(e){}
+    ['facePrev','gzFace','enFace'].forEach(i=>$(i).classList.add('hidden')); $('faceClear').classList.add('hidden'); return; }
+  const im=new Image(); im.onload=()=>{
+    faceImg=im;
+    const g=document.createElement('canvas'); g.width=g.height=160; const gc=g.getContext('2d');
+    gc.filter='grayscale(1) sepia(1) saturate(4) hue-rotate(-8deg) brightness(1.15) contrast(1.1)'; gc.drawImage(im,0,0,160,160);
+    goldFace=g;
+    ['facePrev','gzFace','enFace'].forEach(i=>{ $(i).src=url; }); $('facePrev').classList.remove('hidden'); $('faceClear').classList.remove('hidden');
+  }; im.src=url;
+}
+function cropFace(file){
+  const fr=new FileReader(); fr.onload=()=>{ const im=new Image(); im.onload=()=>{
+    const c=document.createElement('canvas'); c.width=c.height=160; const g=c.getContext('2d');
+    const m=Math.min(im.width,im.height), sx=(im.width-m)/2, sy=Math.max(0,(im.height-m)/2-m*0.08);
+    g.drawImage(im,sx,sy,m,m,0,0,160,160);
+    const url=c.toDataURL('image/jpeg',.85); try{localStorage.setItem('colosseum_face',url)}catch(e){}
+    setFace(url);
+  }; im.src=fr.result; }; fr.readAsDataURL(file);
+}
+$('faceFile').onchange=e=>{ const f=e.target.files[0]; if(f) cropFace(f); };
+$('faceClear').onclick=()=>setFace(null);
+try{ const saved=localStorage.getItem('colosseum_face'); if(saved) setFace(saved); }catch(e){}
+function drawFaceHead(img,x,y,r,laurel=true){
+  ctx.save(); ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.clip(); ctx.drawImage(img,x-r,y-r,r*2,r*2); ctx.restore();
+  ctx.strokeStyle='#c9a227'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.stroke();
+  if(laurel){ ctx.fillStyle='#3fa34d'; for(let k=0;k<7;k++){ const a=Math.PI*1.08+k*(Math.PI*.84/6); ctx.beginPath(); ctx.ellipse(x+Math.cos(a)*(r+1),y+Math.sin(a)*(r+1),3,1.6,a+Math.PI/2,0,7); ctx.fill(); } }
+}
+
+// ---------- canvas input (click crowd for fun) ----------
+cv.addEventListener('pointerdown',e=>{
+  initAudio();
+  const r=cv.getBoundingClientRect(), x=(e.clientX-r.left)/r.width*W, y=(e.clientY-r.top)/r.height*H;
+  // click the emperor to wave
+  if(Math.abs(x-BOX.x)<60&&Math.abs(y-BOX.y)<40){ emperorWave=60; cheer=Math.max(cheer,40); floatText(BOX.x,BOX.y-40,pick(['AVE!','Hail, people of Rome!','Glory to Rome!']),'#fff3d0',18); }
+});
+let emperorWave=0;
+
+// ---------- main loop ----------
+function update(){
+  tick++;
+  if(cheer>0) cheer--;
+  if(emperorWave>0) emperorWave--;
+  dispGold+=(S.gold-dispGold)*.12; if(Math.abs(S.gold-dispGold)>.5) $('gold').textContent=Math.round(dispGold);
+  water+=(waterTarget-water)*.025;
+  updateShow();
+  // crowd
+  const mood=S.phase==='start'?70:S.pop;
+  for(const c of crowd){ if(c.jump>0) c.jump-=1; }
+  if(mood<25 && cheer<=0 && Math.random()<.03){ const c=pick(crowd); floatText(c.x,c.y-10,pick(['BOO!','Boring!','Bread!','Hss!']),'#ffb0a0',12); }
+  if(mood<25 && Math.random()<.002) sfx.boo();
+  // flyers
+  for(const f of flyers){
+    f.t++; if(f.t<0) continue;
+    const p=f.t/f.dur;
+    if(p>=1){ f.done=true; f.tgt.jump=26; sfx.coin();
+      for(let k=0;k<5;k++) part(f.tgt.x,f.tgt.y-6,{c:f.kind==='bread'?'#e8c58a':'#fff7b0',vy:rnd(-2,0),life:20,max:20,s:2,shape:'star'}); }
+  }
+  flyers=flyers.filter(f=>!f.done);
+  for(const p of parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=p.g; p.life--; }
+  parts=parts.filter(p=>p.life>0);
+  for(const f of floaters){ f.y-=.5; f.life--; }
+  floaters=floaters.filter(f=>f.life>0);
+  if(shake>0) shake*=.85;
+}
+
+function drawCrowd(){
+  const mood=S.phase==='start'?70:S.pop;
+  const excite=clamp(mood/100,0,1);
+  const happy=cheer>0||mood>=60;
+  for(const c of crowd){
+    const amp=(cheer>0?3:0.3+excite*1.6);
+    const bob=Math.max(0,Math.sin(tick*c.sp+c.ph))*amp + (c.jump>0?Math.sin(c.jump/26*Math.PI)*8:0);
+    const y=c.y-bob;
+    // body
+    ctx.fillStyle=c.tunic; ctx.beginPath(); ctx.ellipse(c.x,y+3,5,4,0,0,Math.PI*2); ctx.fill();
+    // arms
+    const up=(cheer>0 && (c.ph*10|0)%3!==0) || c.jump>0 || (happy && Math.sin(tick*.05+c.ph)>.6);
+    const angry=!happy && mood<35 && c.angry<(35-mood)/35;
+    if(up){ ctx.strokeStyle=c.skin; ctx.lineWidth=1.6; const w=Math.sin(tick*.3+c.ph)*2;
+      ctx.beginPath(); ctx.moveTo(c.x-4,y+1); ctx.lineTo(c.x-6+w,y-8); ctx.moveTo(c.x+4,y+1); ctx.lineTo(c.x+6+w,y-8); ctx.stroke(); }
+    else if(angry){ ctx.strokeStyle=c.skin; ctx.lineWidth=1.6; ctx.beginPath(); ctx.moveTo(c.x+4,y+1); ctx.lineTo(c.x+7,y-6); ctx.stroke(); ctx.fillStyle=c.skin; ctx.beginPath(); ctx.arc(c.x+7,y-7,1.6,0,7); ctx.fill(); }
+    // head
+    ctx.fillStyle=angry?'#e06b5a':c.skin; ctx.beginPath(); ctx.arc(c.x,y-2,3.2,0,Math.PI*2); ctx.fill();
+  }
+}
+function drawEmperor(){
+  const bx=BOX.x, by=BOX.y+8;
+  // treasury chests beside the box — grows with wealth
+  const piles=clamp(Math.floor(dispGold/250),0,14);
+  for(let i=0;i<piles;i++){ const side=i%2?1:-1, k=Math.floor(i/2); const x=bx+side*(72+k*9), y=by+16-(k%2)*3;
+    ctx.fillStyle='#a87b10'; ctx.beginPath(); ctx.arc(x,y,6,0,7); ctx.fill(); ctx.fillStyle='#f0c419'; ctx.beginPath(); ctx.arc(x,y-3,6,0,7); ctx.fill(); ctx.fillStyle='#fff3a0'; ctx.beginPath(); ctx.arc(x-2,y-5,2,0,7); ctx.fill(); }
+  // guards
+  for(const s of [-1,1]) drawSoldier(bx+s*44,by+4,0,true);
+  // throne & emperor
+  ctx.fillStyle='#c9a227'; ctx.fillRect(bx-14,by-10,28,22);
+  ctx.fillStyle='#6b1f7f'; ctx.beginPath(); ctx.ellipse(bx,by+4,13,11,0,0,7); ctx.fill();
+  if(faceImg){ drawFaceHead(faceImg,bx,by-6,12); }
+  else { ctx.fillStyle='#f1c9a5'; ctx.beginPath(); ctx.arc(bx,by-2,7,0,7); ctx.fill();
+  ctx.strokeStyle='#3fa34d'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(bx,by-3,7,Math.PI*1.05,Math.PI*1.95); ctx.stroke(); }
+  const wave=emperorWave>0||cheer>100;
+  ctx.strokeStyle='#f1c9a5'; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.moveTo(bx+10,by+2); ctx.lineTo(bx+16+(wave?Math.sin(tick*.4)*4:0),by+(wave?-12:8)); ctx.stroke();
+  ctx.fillStyle='#fff3d0'; ctx.font='bold 10px Georgia'; ctx.textAlign='center'; ctx.fillText(S.name.toUpperCase(),bx,by+28);
+}
+function drawTicker(){
+  ctx.fillStyle='#4a1d5e'; ctx.fillRect(0,0,W,30); ctx.fillStyle='#c9a227'; ctx.fillRect(0,28,W,2);
+  const E=S.name.toUpperCase();
+  const msg=`  ✦ GLORY TO ${E} ✦ ROME HAS NEVER BEEN RICHER ✦ BREAD AND CIRCUSES FOR ALL ✦ THE WHOLE WORLD SENDS ITS WONDERS TO ROME ✦ ${E}, FATHER OF THE PEOPLE ✦ SPQR ✦ OUR EMPIRE STRETCHES FROM BRITANNIA TO EGYPT ✦`;
+  ctx.font='bold 15px Georgia'; ctx.textAlign='left'; ctx.textBaseline='middle'; ctx.fillStyle='#ffe9a8';
+  const w=ctx.measureText(msg).width, off=-(tick*1.2%w);
+  ctx.fillText(msg,off,15); ctx.fillText(msg,off+w,15); ctx.textBaseline='alphabetic';
+}
+function drawWater(){
+  if(water<0.01) return;
+  ctx.save(); ctx.globalAlpha=Math.min(1,water*1.2);
+  const wg=ctx.createRadialGradient(AX,AY-20,10,AX,AY,ARX); wg.addColorStop(0,'#4aa3d8'); wg.addColorStop(1,'#1f5f8f');
+  ctx.beginPath(); ctx.ellipse(AX,AY,(ARX+6)*Math.min(1,water*1.5),(ARY+5)*Math.min(1,water*1.5),0,0,Math.PI*2); ctx.fillStyle=wg; ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,.25)'; ctx.lineWidth=1.5;
+  for(let k=0;k<26;k++){ const a=k*2.39, rr=(k%9+1)/10; const x=AX+Math.cos(a)*ARX*rr+Math.sin(tick*.03+k)*8, y=AY+Math.sin(a)*ARY*rr;
+    ctx.beginPath(); ctx.moveTo(x-8,y); ctx.quadraticCurveTo(x,y-3,x+8,y); ctx.stroke(); }
+  ctx.restore();
+}
+function drawFlyer(f){
+  if(f.t<0) return;
+  const p=f.t/f.dur, x=f.sx+(f.tgt.x-f.sx)*p, y=f.sy+(f.tgt.y-f.sy)*p-Math.sin(p*Math.PI)*90;
+  ctx.save(); ctx.translate(x,y); ctx.rotate(f.t*f.spin);
+  if(f.kind==='coin'){ ctx.fillStyle='#f0c419'; ctx.beginPath(); ctx.ellipse(0,0,4.5,4.5*Math.abs(Math.cos(f.t*.3))+1,0,0,7); ctx.fill(); ctx.strokeStyle='#a87b10'; ctx.lineWidth=1; ctx.stroke(); }
+  else if(f.kind==='token'){ ctx.fillStyle='#e9e0cf'; ctx.fillRect(-4,-4,8,8); ctx.fillStyle='#7a1a1a'; ctx.fillRect(-2,-2,4,4); }
+  else { ctx.fillStyle='#c98a3a'; ctx.beginPath(); ctx.ellipse(0,0,7,4.5,0,0,7); ctx.fill(); ctx.strokeStyle='#8a5522'; ctx.lineWidth=1; ctx.beginPath(); ctx.moveTo(-3,-3); ctx.lineTo(-1,3); ctx.moveTo(1,-3); ctx.lineTo(3,3); ctx.stroke(); }
+  ctx.restore();
+}
+function drawPart(p){
+  ctx.globalAlpha=Math.max(0,p.life/p.max); ctx.fillStyle=p.c;
+  if(p.shape==='star'){ ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.life*.2); ctx.fillRect(-p.s,-.6,p.s*2,1.2); ctx.fillRect(-.6,-p.s,1.2,p.s*2); ctx.restore(); }
+  else { ctx.beginPath(); ctx.arc(p.x,p.y,p.s,0,Math.PI*2); ctx.fill(); }
+  ctx.globalAlpha=1;
+}
+function render(){
+  ctx.save();
+  if(shake>.3) ctx.translate(rnd(-shake,shake),rnd(-shake,shake));
+  ctx.drawImage(bg,0,0,W,H);
+  drawWater();
+  drawCrowd();
+  drawEmperor();
+  for(const s of statues) drawStatue(s.x,s.y,1);
+  const sorted=[...actors].sort((a,b)=>(a.y||0)-(b.y||0));
+  for(const a of sorted){
+    if(a.x===-999||a.x===undefined) continue;
+    if(a.k==='glad') drawGlad(a.x,a.y,a.face,a.col,0,a.sw||0,a.kneel);
+    else if(a.k==='lion') drawLion(a.x,a.y,a.face,a.step);
+    else if(a.k==='hunter'){ drawGlad(a.x,a.y,a.face,'#556b2f',1,Math.sin(a.step*.5)*.3); }
+    else if(a.k==='ele') drawElephant(a.x,a.y,a.face,a.step);
+    else if(a.k==='wagon') drawWagon(a.x,a.y,tick);
+    else if(a.k==='sold'){ drawSoldier(a.x,a.y-12,a.step,a.std); drawSoldier(a.x,a.y+12,a.step+1,false); }
+    else if(a.k==='statue') drawStatue(a.x,a.y,a.s||0);
+    else if(a.k==='ship') drawShip(a.x,a.y,a.face,a.sail,a.tilt||0,a.alpha===undefined?1:a.alpha);
+  }
+  for(const f of flyers) drawFlyer(f);
+  for(const p of parts) drawPart(p);
+  ctx.textAlign='center';
+  for(const f of floaters){ ctx.globalAlpha=Math.min(1,f.life/30); ctx.font=`bold ${f.size}px Georgia`; ctx.lineWidth=4; ctx.strokeStyle='rgba(30,10,5,.8)'; ctx.strokeText(f.t,f.x,f.y); ctx.fillStyle=f.c; ctx.fillText(f.t,f.x,f.y); }
+  ctx.globalAlpha=1;
+  ctx.restore();
+  drawTicker();
+  // prompt
+  if(S.phase==='choose'){
+    ctx.textAlign='center'; ctx.font='bold 17px Georgia'; ctx.lineWidth=4; ctx.strokeStyle='rgba(40,15,5,.85)';
+    const m=`Day ${S.day}: choose today's spectacle, ${S.name}!`;
+    ctx.strokeText(m,AX,AY+4); ctx.fillStyle='#fff3d0'; ctx.fillText(m,AX,AY+4);
+    ctx.font='13px Georgia'; const m2=S.pop<30?'The crowd is restless... give them a show!':S.pop>75?'The people adore you!':'Click your emperor to wave to the crowd.';
+    ctx.strokeText(m2,AX,AY+26); ctx.fillStyle='#ffe9a8'; ctx.fillText(m2,AX,AY+26);
+  }
+}
+function loop(){ update(); render(); requestAnimationFrame(loop); }
+buildCards(); updHud(); loop();
+// expose for testing
+window.__col={get S(){return S}, stageShow:id=>stageShow(SHOWS.find(s=>s.id===id))};
+})();
+</script>
+</body>
+</html>
