@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="description" content="World Exploring Guildford: a free 3D game of Guildford. Earn tokens and swap them for real clothes at our stall on Guildford High Street, Saturday 20 March 2027.">
+<meta name="description" content="World Exploring Guildford: a free 3D game of Guildford. Earn tokens and swap them for real clothes at our stall at the Young Business Showcase, Guildford High Street, Saturday 20 March 2027, 9:30am - 3pm.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>World Exploring Guildford</title>
 <link rel="icon" href="data:,">
@@ -62,6 +62,7 @@ window.addEventListener("error", function (e) {
   #tokPop { position:fixed; left:50%; top:34%; transform:translate(-50%,-50%) scale(.5); opacity:0; pointer-events:none; z-index:18; text-align:center; background:linear-gradient(135deg,#ffe27a,#ff9f1c); color:#3a2300; border-radius:24px; padding:16px 30px; font-weight:900; box-shadow:0 10px 40px rgba(0,0,0,.55); max-width:88vw; }
   #tokPop.show { animation:tokpop 5s ease both; }
   @keyframes tokpop { 0% { opacity:0; transform:translate(-50%,-50%) scale(.5); } 8% { opacity:1; transform:translate(-50%,-50%) scale(1.1); } 13% { transform:translate(-50%,-50%) scale(1); } 85% { opacity:1; transform:translate(-50%,-50%) scale(1); } 100% { opacity:0; transform:translate(-50%,-50%) scale(1); } }
+  #shopEvent { background:#3a2a74; border:2px solid #ffd54a; border-radius:12px; padding:8px 12px; margin:6px 0 8px; font-size:14.5px; font-weight:700; line-height:1.4; }
   .tkt { margin:16px 0 6px; font-size:17px; color:var(--gold); }
   .tk { position:relative; background:linear-gradient(135deg,#3b2f10,#5a4311); border:2px solid #ffd54a; border-radius:14px; padding:9px 12px 8px; margin:8px 0; }
   .tk.used { opacity:.5; filter:grayscale(.7); }
@@ -126,7 +127,7 @@ window.addEventListener("error", function (e) {
 <div class="overlay" id="ovHelp"><div class="card">
   <h1>🗺️ World Exploring Guildford</h1>
   <p>Explore Stoke Park and Guildford town, collect rubber ducks, try every food and find all the Explorer points!</p>
-  <div style="background:#3a2a74;border:2px solid #ffd54a;border-radius:12px;padding:10px 14px;margin:10px 0;line-height:1.45;font-size:15.5px">🎁 <b style="color:#ffd54a">Play free and win REAL clothes!</b> Earn 🎫 <b>tokens</b> by doing big things in the game (<b>1 token = a hat, 2 = a T-shirt, 2.5 = a hoodie or sweater</b>). Give them to a shopkeeper at a pink Reward Shop to get your QR code, then show it at our stall on <b>Guildford High Street, Saturday 20 March 2027</b> (Young Business Showcase).</div>
+  <div style="background:#3a2a74;border:2px solid #ffd54a;border-radius:12px;padding:10px 14px;margin:10px 0;line-height:1.45;font-size:15.5px">🎁 <b style="color:#ffd54a">Play free and win REAL clothes!</b> Earn 🎫 <b>tokens</b> by doing big things in the game (<b>1 token = a hat, 2 = a T-shirt, 2.5 = a hoodie or sweater</b>). Give them to a shopkeeper at a pink Reward Shop to get your QR code, then show it at our stall on <b>Guildford High Street, Saturday 20 March 2027, 9:30am - 3pm</b> (Young Business Showcase). <b>Too early to swap? Make sure you go to the next event!</b></div>
   <ul>
     <li>🦆 Find all <b>20 rubber ducks</b> (+10 coins each)</li>
     <li>🍔 Try <b>21 foods</b> from <b>20 shops</b>: stand at a counter and press <b>E</b> (<b>F</b> for a second food)</li>
@@ -144,6 +145,7 @@ window.addEventListener("error", function (e) {
 <div class="overlay" id="ovShop"><div class="card shop">
   <h2 id="shopTitle">🎁 Reward Shop</h2>
   <p class="shopsub">Give your tokens to the shopkeeper for real clothes!&nbsp; 🎫 You have <b id="shopTok">0</b> tokens</p>
+  <div id="shopEvent"></div>
   <div id="shopItems"></div><div id="shopQr"></div><div id="shopTokens"></div>
   <button class="big gray" data-close>Close</button>
 </div></div>
@@ -3220,7 +3222,7 @@ var qrcode = function() {
 </script>
 <script>
 // ===== Token + QR-code rules: shared by the game and the stall scanner. Config is injected at build time. =====
-const REWARDS = {"secret": "357e0dd51c9f2656", "event": "Young Business Showcase, Guildford High Street, 20 March 2027", "items": [{"id": 0, "emoji": "🧢", "name": "1 ODH Hat", "price": 1, "stock": 15}, {"id": 1, "emoji": "👕", "name": "T-shirt", "price": 2, "stock": 10}, {"id": 2, "emoji": "🧥", "name": "Hoodie", "price": 2.5, "stock": 5}, {"id": 3, "emoji": "🧶", "name": "Sweater", "price": 2.5, "stock": 5}], "tokens": [{"key": "duck", "emoji": "🦆", "name": "Duck Hunter", "how": "Find all 20 rubber ducks", "tokens": 1}, {"key": "food", "emoji": "🍔", "name": "Food Taster", "how": "Try all 21 foods", "tokens": 1}, {"key": "ring", "emoji": "⭐", "name": "Explorer Master", "how": "Find all 22 Explorer points", "tokens": 1}, {"key": "school", "emoji": "🎓", "name": "School Scholar", "how": "Visit all 11 schools", "tokens": 1}, {"key": "r1", "emoji": "🏃", "name": "Fun Runner", "how": "Finish the 1 km Fun Run", "tokens": 0.5}, {"key": "r2", "emoji": "💨", "name": "2 km Runner", "how": "Finish the 2 km Run", "tokens": 0.5}, {"key": "r5", "emoji": "🏆", "name": "5 km Champion", "how": "Finish the 5 km Challenge", "tokens": 1}]};
+const REWARDS = {"secret": "357e0dd51c9f2656", "event": {"name": "Young Business Showcase", "place": "Guildford High Street", "date": "2027-03-20", "dateText": "Saturday 20 March 2027", "shortDate": "Sat 20 March 2027", "opens": "09:30", "closes": "15:00", "timesText": "9:30am - 3pm"}, "items": [{"id": 0, "emoji": "🧢", "name": "1 ODH Hat", "price": 1, "stock": 15}, {"id": 1, "emoji": "👕", "name": "T-shirt", "price": 2, "stock": 10}, {"id": 2, "emoji": "🧥", "name": "Hoodie", "price": 2.5, "stock": 5}, {"id": 3, "emoji": "🧶", "name": "Sweater", "price": 2.5, "stock": 5}], "tokens": [{"key": "duck", "emoji": "🦆", "name": "Duck Hunter", "how": "Find all 20 rubber ducks", "tokens": 1}, {"key": "food", "emoji": "🍔", "name": "Food Taster", "how": "Try all 21 foods", "tokens": 1}, {"key": "ring", "emoji": "⭐", "name": "Explorer Master", "how": "Find all 22 Explorer points", "tokens": 1}, {"key": "school", "emoji": "🎓", "name": "School Scholar", "how": "Visit all 11 schools", "tokens": 1}, {"key": "r1", "emoji": "🏃", "name": "Fun Runner", "how": "Finish the 1 km Fun Run", "tokens": 0.5}, {"key": "r2", "emoji": "💨", "name": "2 km Runner", "how": "Finish the 2 km Run", "tokens": 0.5}, {"key": "r5", "emoji": "🏆", "name": "5 km Champion", "how": "Finish the 5 km Challenge", "tokens": 1}]};
 function sha256hex(msg) {
   const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
   const b = []; for (let i = 0; i < msg.length; i++) { const c = msg.charCodeAt(i); if (c < 128) b.push(c); else if (c < 2048) b.push(192 | c >> 6, 128 | c & 63); else b.push(224 | c >> 12, 128 | c >> 6 & 63, 128 | c & 63); }
@@ -3285,6 +3287,21 @@ function rwParse(text) {
     if (units.length < rwPriceUnits(item)) return { ok: false, why: "Not enough tokens for a " + item.name + " (needs " + item.price + ", has " + rwFmt(units.length) + ")." };
     return { ok: true, pid: pid, item: item, units: units, sig: parts[4].toUpperCase(), body: body };
   } catch (e) { return { ok: false, why: "Couldn't read that code." }; }
+}
+
+// ---- the real-life event where tokens are swapped for clothes ----
+function rwEventLine() { const e = REWARDS.event; return e.name + ", " + e.place + ", " + e.dateText + ", " + e.timesText; }
+// "before" (too early), "today" (event day), or "after" - judged by the player's own clock
+function rwEventStatus(now) {
+  const e = REWARDS.event, n = now || new Date(), p = e.date.split("-").map(Number);
+  const day = new Date(p[0], p[1] - 1, p[2]), next = new Date(p[0], p[1] - 1, p[2] + 1);
+  return n < day ? "before" : n < next ? "today" : "after";
+}
+function rwEventMessage(now) {
+  const e = REWARDS.event, s = rwEventStatus(now);
+  if (s === "before") return "⏳ Too early to swap tokens for clothes! Make sure you go to the next event: " + e.name + ", " + e.shortDate + ", " + e.timesText + ", " + e.place + ".";
+  if (s === "today") return "🎉 Our stall is on TODAY (" + e.timesText + ") at " + e.place + "! Show your QR code there to get your clothes.";
+  return "The " + e.name + " has finished. Keep your tokens and QR codes safe for our next event!";
 }
 </script>
 <script>
@@ -3365,9 +3382,9 @@ function pickUnits(n) {
 let popTimer = 0;
 function tokenPop(t) {
   const n = rwHalves(t.tokens), el = $("tokPop");
-  el.innerHTML = "<div style='font-size:38px'>🎫</div><div style='font-size:21px'>TOKEN EARNED!</div><div style='font-size:16px;font-weight:700;margin-top:2px'>" + t.emoji + " " + t.name + " &nbsp;+" + (n === 1 ? "half a token" : n / 2 + (n === 2 ? " token" : " tokens")) + "</div><div style='font-size:13px;font-weight:600;margin-top:4px'>Take it to a pink 🎁 Reward Shop</div>";
+  el.innerHTML = "<div style='font-size:38px'>🎫</div><div style='font-size:21px'>TOKEN EARNED!</div><div style='font-size:16px;font-weight:700;margin-top:2px'>" + t.emoji + " " + t.name + " &nbsp;+" + (n === 1 ? "half a token" : n / 2 + (n === 2 ? " token" : " tokens")) + "</div><div style='font-size:13px;font-weight:600;margin-top:4px'>Swap it at a pink 🎁 Reward Shop</div><div style='font-size:13px;font-weight:800;margin-top:8px;padding-top:8px;border-top:2px solid rgba(58,35,0,.35)'>" + rwEventMessage() + "</div>";
   el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
-  toast("🎫 Token earned: " + t.emoji + " " + t.name + "! You now have " + rwFmt(freeUnits().length) + " token" + (freeUnits().length === 2 ? "" : "s"), 6);
+  toast("🎫 Token earned: " + t.emoji + " " + t.name + "! You now have " + rwFmt(freeUnits().length) + " token" + (freeUnits().length === 2 ? "" : "s"), 6); if (rwEventStatus() === "before") toast(rwEventMessage(), 9);
 }
 // announces a token the moment its task is finished (called from save(), which every progress event uses)
 function checkTokens(silent) {
@@ -3727,7 +3744,7 @@ function tokenCards() {
 }
 function renderShop() {
   $("shopTitle").textContent = shopAtBooth ? "🎁 Reward Shop - " + shopBooth.name : "🎫 My tokens and QR codes";
-  const free = freeUnits().length; $("shopTok").textContent = rwFmt(free);
+  const free = freeUnits().length; $("shopTok").textContent = rwFmt(free); $("shopEvent").textContent = rwEventMessage();
   const box = $("shopItems"); box.innerHTML = "";
   REWARDS.items.forEach(it => {
     const need = rwPriceUnits(it), can = free >= need, owned = state.claims.filter(c => c.item === it.id).length;
@@ -3748,7 +3765,7 @@ function renderShop() {
     c.units.forEach(u => { const m = MY_UNITS.find(x => x.unit === u); by[m.key] = (by[m.key] || 0) + 1; });
     const used = Object.keys(by).map(k => { const t = TOKEN_TASKS.find(x => x.key === k); return t.emoji + " #" + rwSerial(state.pid, k) + (by[k] === 1 && rwHalves(t.tokens) === 2 ? " (½)" : ""); }).join(" &nbsp; ");
     let h = state.claims.length > 1 ? "<div class='chips'>" + state.claims.map((x, i) => "<button class='chip" + (i === selClaim ? " on" : "") + "' data-i='" + i + "'>" + REWARDS.items.find(y => y.id === x.item).emoji + " " + REWARDS.items.find(y => y.id === x.item).name + "</button>").join("") + "</div>" : "";
-    h += "<div class='qrhead'>🎟️ QR code for your <b>" + it.emoji + " " + it.name + "</b></div><canvas id='qrCv'></canvas><div class='qrcode'>Player: <b>" + state.pid + "</b></div><p class='qrnote'>Tokens handed in: " + used + "</p><p class='qrnote'>Show this QR code at our stall (" + REWARDS.event + ") to get your " + it.name + "! Each token works once, so a copy of the code won't work. Keep using this same device and browser - your codes are saved here.</p><button class='big' id='bQrSave'>💾 Save QR picture</button>";
+    h += "<div class='qrhead'>🎟️ QR code for your <b>" + it.emoji + " " + it.name + "</b></div><canvas id='qrCv'></canvas><div class='qrcode'>Player: <b>" + state.pid + "</b></div><p class='qrnote'>Tokens handed in: " + used + "</p><p class='qrnote'>Show this QR code at our stall (" + rwEventLine() + ") to get your " + it.name + "! Each token works once, so a copy of the code won't work. Keep using this same device and browser - your codes are saved here.</p><button class='big' id='bQrSave'>💾 Save QR picture</button>";
     q.innerHTML = h;
     q.querySelectorAll(".chip").forEach(b => b.onclick = () => { selClaim = +b.dataset.i; renderShop(); });
     drawQr($("qrCv"), claimCode(c), 6);
