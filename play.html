@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="description" content="World Exploring Guildford: a free 3D game of Guildford. Earn tokens and swap them for real clothes at our stall on Guildford High Street, Saturday 20 March 2027.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>World Exploring Guildford</title>
 <link rel="icon" href="data:,">
@@ -58,6 +59,21 @@ window.addEventListener("error", function (e) {
   .shopItem button.go { background:#2fb85a; color:#fff; cursor:pointer; } .shopItem button.go.sure { background:#ff8a1f; }
   #shopQr { text-align:center; margin-top:8px; } #shopQr canvas { width:min(250px,64vw); height:auto; image-rendering:pixelated; border-radius:10px; background:#fff; }
   .qrcode { font-size:18px; margin-top:6px; } .qrcode b { letter-spacing:3px; color:var(--gold); } .qrnote { font-size:14px; opacity:.9; margin:6px 0; }
+  #tokPop { position:fixed; left:50%; top:34%; transform:translate(-50%,-50%) scale(.5); opacity:0; pointer-events:none; z-index:18; text-align:center; background:linear-gradient(135deg,#ffe27a,#ff9f1c); color:#3a2300; border-radius:24px; padding:16px 30px; font-weight:900; box-shadow:0 10px 40px rgba(0,0,0,.55); max-width:88vw; }
+  #tokPop.show { animation:tokpop 5s ease both; }
+  @keyframes tokpop { 0% { opacity:0; transform:translate(-50%,-50%) scale(.5); } 8% { opacity:1; transform:translate(-50%,-50%) scale(1.1); } 13% { transform:translate(-50%,-50%) scale(1); } 85% { opacity:1; transform:translate(-50%,-50%) scale(1); } 100% { opacity:0; transform:translate(-50%,-50%) scale(1); } }
+  .tkt { margin:16px 0 6px; font-size:17px; color:var(--gold); }
+  .tk { position:relative; background:linear-gradient(135deg,#3b2f10,#5a4311); border:2px solid #ffd54a; border-radius:14px; padding:9px 12px 8px; margin:8px 0; }
+  .tk.used { opacity:.5; filter:grayscale(.7); }
+  .tkh { display:flex; align-items:center; gap:10px; } .tke { font-size:28px; width:36px; text-align:center; } .tkn { flex:1; } .tkn b { display:block; font-size:16px; } .tkn small { opacity:.85; font-size:13px; }
+  .tkv { background:#ffd54a; color:#3a2300; border-radius:16px; padding:3px 11px; font-weight:900; font-size:15px; }
+  .tkbar { display:block; width:100%; height:auto; max-height:46px; margin:7px 0 2px; border-radius:6px; background:#fff; }
+  .tks { text-align:center; font-family:Consolas,monospace; letter-spacing:3px; font-size:13px; color:#ffe9a6; }
+  .tkstamp { position:absolute; right:10px; top:44%; transform:rotate(-8deg); border:3px solid #ff5a4a; color:#ff5a4a; background:rgba(22,35,58,.88); border-radius:8px; padding:2px 10px; font-weight:900; letter-spacing:1px; font-size:15px; }
+  .tkstamp.half { border-color:#ffd54a; color:#ffd54a; }
+  .tkhow { margin:10px 0 2px; font-size:14.5px; } .tkl { margin:5px 0 5px 4px; opacity:.85; }
+  .qrhead { font-size:16px; margin:2px 0 8px; } .qrhead b { color:var(--gold); }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin:4px 0 8px; } .chip { border:0; border-radius:16px; padding:6px 12px; background:#26385a; color:#fff; font-weight:700; font-size:14px; cursor:pointer; } .chip.on { background:#ffd54a; color:#3a2300; }
   #mapBig { width:min(84vw,70vh,680px); height:min(84vw,70vh,680px); border-radius:12px; display:block; }
   .tp button { display:block; width:100%; text-align:left; margin:4px 0; padding:9px 12px; border:0; border-radius:10px; background:#26385a; color:#fff; font-size:15px; cursor:pointer; }
   .tp button:hover { background:#34508a; }
@@ -106,9 +122,11 @@ window.addEventListener("error", function (e) {
 <div id="joy"><i></i></div>
 <button class="mb" id="bJump">JUMP</button><button class="mb" id="bE">E</button><button class="mb" id="bF">F</button>
 
+<div id="tokPop"></div>
 <div class="overlay" id="ovHelp"><div class="card">
   <h1>🗺️ World Exploring Guildford</h1>
   <p>Explore Stoke Park and Guildford town, collect rubber ducks, try every food and find all the Explorer points!</p>
+  <div style="background:#3a2a74;border:2px solid #ffd54a;border-radius:12px;padding:10px 14px;margin:10px 0;line-height:1.45;font-size:15.5px">🎁 <b style="color:#ffd54a">Play free and win REAL clothes!</b> Earn 🎫 <b>tokens</b> by doing big things in the game (<b>1 token = a hat, 2 = a T-shirt, 2.5 = a hoodie or sweater</b>). Give them to a shopkeeper at a pink Reward Shop to get your QR code, then show it at our stall on <b>Guildford High Street, Saturday 20 March 2027</b> (Young Business Showcase).</div>
   <ul>
     <li>🦆 Find all <b>20 rubber ducks</b> (+10 coins each)</li>
     <li>🍔 Try <b>21 foods</b> from <b>20 shops</b>: stand at a counter and press <b>E</b> (<b>F</b> for a second food)</li>
@@ -117,7 +135,7 @@ window.addEventListener("error", function (e) {
     <li>🏃 <b>Fun Run:</b> on the lit red track, tap <b>SPACE</b> to sprint (watch your stamina). Press <b>E</b> at the start line for a 1, 2 or 5 km run and win coins</li>
     <li>⚡ Walking and running use up your energy bar (faster at night). When it's low you slow down. Go to your home and press <b>E</b> to sleep and get it all back.</li>
     <li>🏠 Walk up to any of the 8 houses and press <b>F</b> (twice) to choose your home. You can only pick once! Open the map (M) to see them. Yours glows green.</li>
-    <li>🎁 Find a <b>pink Reward Shop</b> (look for the pink beam and the spinning T-shirt) and swap your coins for <b>real clothes</b> at our stall. You get a <b>QR code</b> to show us (button 🎟️).</li>
+    <li>🎫 <b>Tokens:</b> finish a whole collection (all ducks, all foods, all Explorer points, all schools) or win a Fun Run to earn a token. Each token has its own barcode. Take them to a <b>pink Reward Shop</b> (look for the pink beam and the spinning T-shirt) and give them to the shopkeeper: <b>1 token = a hat, 2 = a T-shirt, 2.5 = a hoodie or sweater</b>. You get a <b>QR code</b> to show at our stall (button 🎟️).</li>
     <li>🎵 Music plays while you explore. Press <b>N</b> or the 🔊 button to turn it off.</li>
   </ul>
   <p><b>Controls:</b> WASD or arrows move · drag the mouse to look · mouse wheel zooms · SPACE jumps · <b>M</b> map · <b>T</b> teleport · <b>L</b> Explorer list. On a phone: left stick to move, drag on the right to look.</p>
@@ -125,8 +143,8 @@ window.addEventListener("error", function (e) {
 </div></div>
 <div class="overlay" id="ovShop"><div class="card shop">
   <h2 id="shopTitle">🎁 Reward Shop</h2>
-  <p class="shopsub">Swap your coins for real clothes at our stall!&nbsp; 🪙 You have <b id="shopCoins">0</b> coins</p>
-  <div id="shopItems"></div><div id="shopQr"></div>
+  <p class="shopsub">Give your tokens to the shopkeeper for real clothes!&nbsp; 🎫 You have <b id="shopTok">0</b> tokens</p>
+  <div id="shopItems"></div><div id="shopQr"></div><div id="shopTokens"></div>
   <button class="big gray" data-close>Close</button>
 </div></div>
 <div class="overlay" id="ovRun"><div class="card"><h2>🏁 Fun Run</h2><div id="runOpts"></div><button class="big gray" id="bRunCancel">Not now</button></div></div>
@@ -848,7 +866,7 @@ const houseObjs = (function () {
   });
 })();
 
-// ---------------------------------------------------------------- reward shops (swap coins for real clothes at the stall)
+// ---------------------------------------------------------------- reward shops (give tokens to the shopkeeper for real clothes at the stall)
 const rewardObjs = (function () {
   // name, anchor x, z (a sight people already visit), and how far from it to look first
   const defs = [
@@ -885,7 +903,7 @@ const rewardObjs = (function () {
     for (let k = 0; k < 9; k++) box(2.1, 0.5, 13.4, -8.4 + k * 2.1, 9, 0, k % 2 ? 0xffffff : 0xe8368f, g);
     box(16, 3.5, 2, 0, 0, 4, 0x96704a, g); box(16.5, 0.3, 2.7, 0, 3.5, 4, 0xf3e3c4, g);
     signPlane("🎁 REWARD SHOP", 15, 2.7, 0, 10.4, 6.9, 0, "#ffe27a", "#5a1480", g);
-    signPlane("SWAP YOUR COINS\nFOR REAL CLOTHES!", 12, 3.2, 0, 5.2, -4.6, 0, "#ffffff", "#7a1fa2", g);
+    signPlane("GIVE YOUR TOKENS\nFOR REAL CLOTHES!", 12, 3.2, 0, 5.2, -4.6, 0, "#ffffff", "#7a1fa2", g);
     const keeper = makeFigure(0xe8368f, 0x2a2a30, [0xf5cdaa, 0xe0ac82, 0xa06e46, 0x8d5524][i % 4]); keeper.position.set(0, 0.2, 0.6); g.add(keeper);
     // a spinning blue "1 ODH" T-shirt above the roof so it can be seen from far away
     const icon = new THREE.Group(); icon.position.set(0, 17, 0); g.add(icon);
@@ -3201,8 +3219,8 @@ var qrcode = function() {
 }));
 </script>
 <script>
-// ===== Reward codes: shared by the game and the stall scanner. Config is injected at build time. =====
-const REWARDS = {"secret": "357e0dd51c9f2656", "event": "Young Business Showcase, Guildford High Street, 20 March 2027", "items": [{"id": 0, "emoji": "🧦", "name": "Socks", "price": 150, "stock": 20}, {"id": 1, "emoji": "🧢", "name": "1 ODH Cap", "price": 400, "stock": 15}, {"id": 2, "emoji": "👕", "name": "T-shirt", "price": 900, "stock": 10}, {"id": 3, "emoji": "🧥", "name": "Hoodie", "price": 1500, "stock": 5}], "values": {"duck": 10, "food": 5, "ring": 20, "school": 15, "topic": 50, "allDucks": 100, "allFood": 100, "explorer": 200, "allSchools": 100}, "totals": {"ducks": 20, "foods": 21, "rings": 22, "schools": 11, "topics": 4}, "runs": [{"key": "r1", "name": "1 km Fun Run", "coins": 15}, {"key": "r2", "name": "2 km Run", "coins": 40}, {"key": "r5", "name": "5 km Challenge", "coins": 120}]};
+// ===== Token + QR-code rules: shared by the game and the stall scanner. Config is injected at build time. =====
+const REWARDS = {"secret": "357e0dd51c9f2656", "event": "Young Business Showcase, Guildford High Street, 20 March 2027", "items": [{"id": 0, "emoji": "🧢", "name": "1 ODH Hat", "price": 1, "stock": 15}, {"id": 1, "emoji": "👕", "name": "T-shirt", "price": 2, "stock": 10}, {"id": 2, "emoji": "🧥", "name": "Hoodie", "price": 2.5, "stock": 5}, {"id": 3, "emoji": "🧶", "name": "Sweater", "price": 2.5, "stock": 5}], "tokens": [{"key": "duck", "emoji": "🦆", "name": "Duck Hunter", "how": "Find all 20 rubber ducks", "tokens": 1}, {"key": "food", "emoji": "🍔", "name": "Food Taster", "how": "Try all 21 foods", "tokens": 1}, {"key": "ring", "emoji": "⭐", "name": "Explorer Master", "how": "Find all 22 Explorer points", "tokens": 1}, {"key": "school", "emoji": "🎓", "name": "School Scholar", "how": "Visit all 11 schools", "tokens": 1}, {"key": "r1", "emoji": "🏃", "name": "Fun Runner", "how": "Finish the 1 km Fun Run", "tokens": 0.5}, {"key": "r2", "emoji": "💨", "name": "2 km Runner", "how": "Finish the 2 km Run", "tokens": 0.5}, {"key": "r5", "emoji": "🏆", "name": "5 km Champion", "how": "Finish the 5 km Challenge", "tokens": 1}]};
 function sha256hex(msg) {
   const K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
   const b = []; for (let i = 0; i < msg.length; i++) { const c = msg.charCodeAt(i); if (c < 128) b.push(c); else if (c < 2048) b.push(192 | c >> 6, 128 | c & 63); else b.push(224 | c >> 12, 128 | c >> 6 & 63, 128 | c & 63); }
@@ -3225,30 +3243,47 @@ function sha256hex(msg) {
   return h.map(x => ("00000000" + x.toString(16)).slice(-8)).join("");
 }
 function rwSign(body) { return sha256hex(REWARDS.secret + "|" + body).slice(0, 10).toUpperCase(); }
-// p = { d: ducks, f: foods, r: explorer points, s: schools, t: topics finished, runs: bitmask of fun runs won }
-function rwEarned(p) {
-  const V = REWARDS.values, T = REWARDS.totals;
-  let c = p.d * V.duck + p.f * V.food + p.r * V.ring + p.s * V.school + p.t * V.topic;
-  if (p.d >= T.ducks) c += V.allDucks; if (p.f >= T.foods) c += V.allFood; if (p.r >= T.rings) c += V.explorer; if (p.s >= T.schools) c += V.allSchools;
-  REWARDS.runs.forEach((x, i) => { if ((p.runs >> i) & 1) c += x.coins; });
-  return c;
+
+// ---- tokens ----
+// Every token is made of "units" (halves): a whole token = 2 units, a half token = 1 unit.
+// Each unit has its own id (6-character token serial + 1 or 2) that belongs to ONE player and ONE task,
+// so no two tokens anywhere share a barcode, and the stall scanner can remember each one it has taken.
+function rwHalves(x) { return Math.round(x * 2); }
+function rwSerial(pid, key) { return sha256hex(REWARDS.secret + "|tok|" + pid + "|" + key).slice(0, 6).toUpperCase(); }
+// every unit this player could ever own: [{ unit, serial, key, task, k }]
+function rwUnits(pid) {
+  const out = [];
+  REWARDS.tokens.forEach(t => { const s = rwSerial(pid, t.key), n = rwHalves(t.tokens); for (let k = 1; k <= n; k++) out.push({ unit: s + k, serial: s, key: t.key, task: t, k: k }); });
+  return out;
 }
-function rwSpent(mask) { let c = 0; REWARDS.items.forEach(it => { if ((mask >> it.id) & 1) c += it.price; }); return c; }
-function rwMakeCode(pid, mask, p) {
-  const body = "WEG1:" + pid + ":" + mask.toString(36) + ":" + [p.d, p.f, p.r, p.s, p.t, p.runs].join(".");
+function rwFmt(units) { return String(units / 2); }          // 5 -> "2.5"
+function rwPriceUnits(item) { return rwHalves(item.price); }
+function rwMakeCode(pid, itemId, units) {
+  const body = "WEG2:" + pid + ":" + itemId + ":" + units.join(".");
   return body + ":" + rwSign(body);
 }
-// returns { ok, why, pid, mask, p } - never throws
+// returns { ok, why, pid, item, units:[{unit,serial,key,task,k}], sig, body } - never throws
 function rwParse(text) {
   try {
-    const parts = String(text || "").trim().split(":");
-    if (parts.length !== 5 || parts[0] !== "WEG1") return { ok: false, why: "This isn't a World Exploring Guildford code." };
+    const raw = String(text || "").trim();
+    if (/^WEG1:/i.test(raw)) return { ok: false, why: "This is an old coins-version code. It isn't accepted any more." };
+    const parts = raw.split(":");
+    if (parts.length !== 5 || parts[0] !== "WEG2") return { ok: false, why: "This isn't a World Exploring Guildford code." };
     const body = parts.slice(0, 4).join(":");
     if (rwSign(body) !== parts[4].toUpperCase()) return { ok: false, why: "The code's security check failed. It may be fake or damaged." };
-    const mask = parseInt(parts[2], 36), n = parts[3].split(".").map(Number);
-    if (!(mask >= 0) || n.length !== 6 || n.some(x => !(x >= 0))) return { ok: false, why: "The code is damaged." };
-    const p = { d: n[0], f: n[1], r: n[2], s: n[3], t: n[4], runs: n[5] };
-    return { ok: true, pid: parts[1], mask: mask, p: p, earned: rwEarned(p), spent: rwSpent(mask) };
+    const pid = parts[1], item = REWARDS.items.find(i => String(i.id) === parts[2]);
+    if (!/^[A-Z2-9]{6}$/.test(pid)) return { ok: false, why: "The player code looks wrong." };
+    if (!item) return { ok: false, why: "That clothes item doesn't exist." };
+    const all = rwUnits(pid), seen = {}, units = [];
+    const ids = parts[3] ? parts[3].split(".") : [];
+    for (const id of ids) {
+      const u = all.find(x => x.unit === id);
+      if (!u) return { ok: false, why: "One of the tokens in this code is not a real token for this player." };
+      if (seen[id]) return { ok: false, why: "The same token appears twice in this code." };
+      seen[id] = 1; units.push(u);
+    }
+    if (units.length < rwPriceUnits(item)) return { ok: false, why: "Not enough tokens for a " + item.name + " (needs " + item.price + ", has " + rwFmt(units.length) + ")." };
+    return { ok: true, pid: pid, item: item, units: units, sig: parts[4].toUpperCase(), body: body };
   } catch (e) { return { ok: false, why: "Couldn't read that code." }; }
 }
 </script>
@@ -3281,10 +3316,10 @@ const TOTAL_RINGS = ringObjs.length, TOTAL_DUCKS = duckObjs.length, TOTAL_FOOD =
 
 // ---------------------------------------------------------------- saved progress
 const SAVE_KEY = "world_exploring_guildford_v1";
-const state = { coins: 0, ducks: [], foods: [], rings: {}, schools: [], level: 0, energy: 100, best: {}, topicDone: {}, bonus: {}, home: null, clock: 14.5, pid: null, claimed: [] };
+const state = { coins: 0, ducks: [], foods: [], rings: {}, schools: [], level: 0, energy: 100, best: {}, topicDone: {}, bonus: {}, home: null, clock: 14.5, pid: null, spent: [], claims: [], tokSeen: {} };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); if (s && typeof s === "object") Object.assign(state, s); } catch (e) { }
 let saveTimer = 0;
-function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { } }
+function save() { checkTokens(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { } }
 duckObjs.forEach(d => { if (state.ducks.indexOf(d.i) >= 0) { d.got = true; d.obj.visible = false; } });
 ringObjs.forEach(r => { if (state.rings[r.ti + "_" + r.si]) markRing(r); });
 schoolObjs.forEach((s, i) => { if (state.schools.indexOf(i) >= 0) { s.done = true; s.ring.material.color.setHex(0x6a7a8a); } });
@@ -3298,14 +3333,47 @@ function toast(text, secs) {
 }
 function addCoins(n) { state.coins += n; }
 
-// ---------------------------------------------------------------- rewards: coins -> clothes -> QR code for the real stall
+// ---------------------------------------------------------------- rewards: tokens -> clothes -> QR code for the real stall
 function newPid() { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; const b = new Uint8Array(6); (window.crypto || window.msCrypto).getRandomValues(b); for (let i = 0; i < 6; i++) s += A[b[i] % A.length]; return s; }
 if (!state.pid || typeof state.pid !== "string") state.pid = newPid();
-if (!Array.isArray(state.claimed)) state.claimed = [];
-state.claimed = state.claimed.filter((id, i, a) => REWARDS.items.some(it => it.id === id) && a.indexOf(id) === i);
-function progress() { let t = 0; for (const k in state.topicDone) if (state.topicDone[k]) t++; return { d: state.ducks.length, f: state.foods.length, r: countRings(), s: state.schools.length, t: t, runs: RUNS.reduce((m, c, i) => m | (state.best[c.key] ? (1 << i) : 0), 0) }; }
-function claimedMask() { return state.claimed.reduce((m, id) => m | (1 << id), 0); }
-{ const cap = Math.max(0, rwEarned(progress()) - rwSpent(claimedMask())); if (state.coins > cap) state.coins = cap; }   // coins can never be more than the tasks really earned
+if (!Array.isArray(state.spent)) state.spent = [];
+if (!Array.isArray(state.claims)) state.claims = [];
+if (!state.tokSeen || typeof state.tokSeen !== "object") state.tokSeen = {};
+delete state.claimed;   // field from the old coins version
+const TOKEN_TASKS = REWARDS.tokens;
+const MY_UNITS = rwUnits(state.pid);   // every token half this player can ever own - each has its own serial/barcode
+state.claims = state.claims.filter(c => c && REWARDS.items.some(it => it.id === c.item) && Array.isArray(c.units) && c.units.every(u => MY_UNITS.some(m => m.unit === u)));
+// progress for one token task: [done so far, needed]
+function taskProgress(key) {
+  if (key === "duck") return [state.ducks.length, TOTAL_DUCKS];
+  if (key === "food") return [state.foods.length, TOTAL_FOOD];
+  if (key === "ring") return [countRings(), TOTAL_RINGS];
+  if (key === "school") return [state.schools.length, TOTAL_SCHOOLS];
+  return [state.best[key] ? 1 : 0, 1];   // a Fun Run (r1, r2, r5): won at least once
+}
+function taskDone(key) { const p = taskProgress(key); return p[0] >= p[1]; }
+function walletUnits() { return MY_UNITS.filter(u => taskDone(u.key)).map(u => Object.assign({ spent: state.spent.indexOf(u.unit) >= 0 }, u)); }
+function freeUnits() { return walletUnits().filter(u => !u.spent); }
+function tokWord(units) { return units === 2 ? "token" : "tokens"; }
+// the shopkeeper's pick: use up half-used tokens first, then the smallest, so nothing is wasted
+function pickUnits(n) {
+  const free = freeUnits(), left = {}; free.forEach(u => left[u.key] = (left[u.key] || 0) + 1);
+  const ord = k => TOKEN_TASKS.findIndex(t => t.key === k);
+  free.sort((a, b) => left[a.key] - left[b.key] || ord(a.key) - ord(b.key) || a.k - b.k);
+  return free.slice(0, n);
+}
+let popTimer = 0;
+function tokenPop(t) {
+  const n = rwHalves(t.tokens), el = $("tokPop");
+  el.innerHTML = "<div style='font-size:38px'>🎫</div><div style='font-size:21px'>TOKEN EARNED!</div><div style='font-size:16px;font-weight:700;margin-top:2px'>" + t.emoji + " " + t.name + " &nbsp;+" + (n === 1 ? "half a token" : n / 2 + (n === 2 ? " token" : " tokens")) + "</div><div style='font-size:13px;font-weight:600;margin-top:4px'>Take it to a pink 🎁 Reward Shop</div>";
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  toast("🎫 Token earned: " + t.emoji + " " + t.name + "! You now have " + rwFmt(freeUnits().length) + " token" + (freeUnits().length === 2 ? "" : "s"), 6);
+}
+// announces a token the moment its task is finished (called from save(), which every progress event uses)
+function checkTokens(silent) {
+  TOKEN_TASKS.forEach(t => { if (taskDone(t.key) && !state.tokSeen[t.key]) { state.tokSeen[t.key] = 1; if (!silent) tokenPop(t); } });
+}
+checkTokens(true);
 
 // ---------------------------------------------------------------- the player (blue "1 ODH" cap, black vest)
 const avatar = makeFigure(0x1f7ad6, 0x16181f, 0xf0d5bd, 0x1c4ccc);
@@ -3417,18 +3485,18 @@ function startRun(cfg) {
 function cancelRun(why) { if (!run.active) return; if (why === "tired") toast("😴 Out of energy! Stopped at " + (run.dist / TRACK.lap).toFixed(2) + " km. Go home and sleep.", 5); else toast("Run cancelled", 2); run.active = null; }
 function finishRun() {
   const cfg = run.active, t = performance.now() / 1000 - run.t0; run.active = null;
-  const best = state.best[cfg.key], firstWin = !best; if (firstWin) addCoins(cfg.coins);   // the coin prize is for the first win of each run
-  state.level = Math.min(MAX_LEVEL, state.level + cfg.km * 0.5);
-  const mm = Math.floor(t / 60), ss = Math.floor(t % 60), ts = mm + ":" + (ss < 10 ? "0" : "") + ss;
-  let msg = "🏆 " + cfg.name + " done in " + ts + "! " + (firstWin ? "+" + cfg.coins + " coins" : "(coin prize is won once)");
+  addCoins(cfg.coins); state.level = Math.min(MAX_LEVEL, state.level + cfg.km * 0.5);
+  const best = state.best[cfg.key], mm = Math.floor(t / 60), ss = Math.floor(t % 60), ts = mm + ":" + (ss < 10 ? "0" : "") + ss;
+  let msg = "🏆 " + cfg.name + " done in " + ts + "! +" + cfg.coins + " coins";
   if (!best || t < best) { state.best[cfg.key] = t; msg += " - NEW BEST!"; }
   toast(msg, 5); toast("💪 Stamina level " + Math.floor(state.level) + " (bar size " + staminaCap() + ")", 4); save();
 }
+function runTokenText(key) { const t = REWARDS.tokens.find(x => x.key === key), n = rwHalves(t.tokens); return n === 1 ? "half a token" : (n / 2) + " token"; }
 function openRunMenu() {
   const box = $("runOpts"); box.innerHTML = "";
   RUNS.forEach(cfg => {
     const b = document.createElement("button"); b.className = "runopt";
-    const bt = state.best[cfg.key]; b.innerHTML = "🏃 " + cfg.name + "<small>Uses " + cfg.cost + "% of your energy bar · " + (bt ? "prize already won" : "first-win prize " + cfg.coins + " coins") + (bt ? " · best " + Math.floor(bt / 60) + ":" + ("0" + Math.floor(bt % 60)).slice(-2) : "") + "</small>";
+    const bt = state.best[cfg.key]; b.innerHTML = "🏃 " + cfg.name + "<small>Uses " + cfg.cost + "% of your energy bar · prize " + cfg.coins + " coins · " + (bt ? "🎫 token won ✔" : "🎫 " + runTokenText(cfg.key) + " on your first win") + (bt ? " · best " + Math.floor(bt / 60) + ":" + ("0" + Math.floor(bt % 60)).slice(-2) : "") + "</small>";
     b.addEventListener("click", () => startRun(cfg)); box.appendChild(b);
   });
   openOv("ovRun");
@@ -3464,7 +3532,7 @@ function updatePrompt() {
   if (nearTarget.kind === "house") {
     const h = nearTarget.h, mine = state.home === h.name;
     p.innerHTML = "🏠 " + h.name + "<br>" + (mine ? "<b>E</b>😴 Sleep (refill energy)" : state.home ? "🔒 You live in " + state.home : "<b>F</b>Make this your home");
-  } else if (nearTarget.kind === "reward") p.innerHTML = "🎁 Reward Shop - " + nearTarget.r.name + "<br><b>E</b>Swap coins for clothes";
+  } else if (nearTarget.kind === "reward") p.innerHTML = "🎁 Reward Shop - " + nearTarget.r.name + "<br><b>E</b>Give tokens for clothes";
   else if (nearTarget.kind === "start") p.innerHTML = run.active ? "<b>E</b>Cancel your run" : "<b>E</b>🏁 Start a Fun Run";
   else {
     const s = nearTarget.s, parts = s.foods.map((k, i) => "<b>" + (i === 0 ? "E" : "F") + "</b>" + W.foods[k][1] + " " + W.foods[k][0] + (state.foods.indexOf(k) < 0 ? " ✨new" : ""));
@@ -3587,7 +3655,7 @@ function update(dt, t) {
 // ---------------------------------------------------------------- HUD
 const hud = { t: 0 };
 function updateHud() {
-  $("stats").innerHTML = "<div>🪙 Coins <span>" + state.coins + "</span></div><div>🦆 Ducks <span>" + state.ducks.length + " / " + TOTAL_DUCKS + "</span></div><div>🍔 Food <span>" + state.foods.length + " / " + TOTAL_FOOD + "</span></div><div>⭐ Explorer <span>" + countRings() + " / " + TOTAL_RINGS + "</span></div><div>🎓 Schools <span>" + state.schools.length + " / " + TOTAL_SCHOOLS + "</span></div><div>🎁 Clothes <span>" + state.claimed.length + " / " + REWARDS.items.length + "</span></div>";
+  $("stats").innerHTML = "<div>🪙 Coins <span>" + state.coins + "</span></div><div>🦆 Ducks <span>" + state.ducks.length + " / " + TOTAL_DUCKS + "</span></div><div>🍔 Food <span>" + state.foods.length + " / " + TOTAL_FOOD + "</span></div><div>⭐ Explorer <span>" + countRings() + " / " + TOTAL_RINGS + "</span></div><div>🎓 Schools <span>" + state.schools.length + " / " + TOTAL_SCHOOLS + "</span></div><div>🎫 Tokens <span>" + rwFmt(freeUnits().length) + "</span></div>";
   const e = Math.round(state.energy); $("enTxt").textContent = e + "%"; $("enBar").firstElementChild.style.width = e + "%";
   { const d = daylight(state.clock), hh = Math.floor(state.clock), mm = Math.floor((state.clock - hh) * 60); $("clkTxt").innerHTML = (d > 0.35 ? "☀️ " : "🌙 ") + ("0" + hh).slice(-2) + ":" + ("0" + mm).slice(-2) + "<span id='clkHome'>" + (state.home ? " &nbsp;🏠 " + state.home : " &nbsp;🏠 no home yet") + "</span>"; $("clkDot").style.left = (state.clock / 24 * 100) + "%"; $("clkDot").textContent = d > 0.35 ? "☀️" : "🌙"; }
   $("enBar").firstElementChild.style.background = e > 50 ? "#3ddc6b" : e > 20 ? "#ffc83c" : "#ff5a4a";
@@ -3614,41 +3682,80 @@ $("bList").addEventListener("click", toggleList);
 $("bHelp").addEventListener("click", () => { closeOvs(); openOv("ovHelp"); });
 
 // ---------------------------------------------------------------- reward shop window
-let shopAtBooth = false, shopBooth = null, confirmId = -1;
+let shopAtBooth = false, shopBooth = null, confirmId = -1, selClaim = -1;
 function drawQr(canvas, text, px) {
   const qr = qrcode(0, "M"); qr.addData(text); qr.make(); const n = qr.getModuleCount(), q = 4;
   canvas.width = canvas.height = (n + q * 2) * px; const g = canvas.getContext("2d"); g.fillStyle = "#ffffff"; g.fillRect(0, 0, canvas.width, canvas.height); g.fillStyle = "#0b1b3a";
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) g.fillRect((c + q) * px, (r + q) * px, px, px);
 }
-function currentCode() { return rwMakeCode(state.pid, claimedMask(), progress()); }
-function openShop(atBooth, booth) { shopAtBooth = !!atBooth; shopBooth = booth || null; confirmId = -1; closeOvs(); renderShop(); openOv("ovShop"); }
+// Code 39 barcode (real, scannable) - each token's serial is drawn as its own barcode
+const C39 = { "0": "nnnwwnwnn", "1": "wnnwnnnnw", "2": "nnwwnnnnw", "3": "wnwwnnnnn", "4": "nnnwwnnnw", "5": "wnnwwnnnn", "6": "nnwwwnnnn", "7": "nnnwnnwnw", "8": "wnnwnnwnn", "9": "nnwwnnwnn", "A": "wnnnnwnnw", "B": "nnwnnwnnw", "C": "wnwnnwnnn", "D": "nnnnwwnnw", "E": "wnnnwwnnn", "F": "nnwnwwnnn", "G": "nnnnnwwnw", "H": "wnnnnwwnn", "I": "nnwnnwwnn", "J": "nnnnwwwnn", "K": "wnnnnnnww", "L": "nnwnnnnww", "M": "wnwnnnnwn", "N": "nnnnwnnww", "O": "wnnnwnnwn", "P": "nnwnwnnwn", "Q": "nnnnnnwww", "R": "wnnnnnwwn", "S": "nnwnnnwwn", "T": "nnnnwnwwn", "U": "wwnnnnnnw", "V": "nwwnnnnnw", "W": "wwwnnnnnn", "X": "nwnnwnnnw", "Y": "wwnnwnnnn", "Z": "nwwnwnnnn", "*": "nwnnwnwnn" };
+function drawBarcode(cv, text) {
+  const code = "*" + text + "*", nw = 2, ww = 5, quiet = 20; let w = quiet * 2 - nw;
+  for (const ch of code) { for (const c of C39[ch]) w += c === "w" ? ww : nw; w += nw; }
+  cv.width = w; cv.height = 44; const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, w, 44); g.fillStyle = "#0b1b3a";
+  let x = quiet;
+  for (const ch of code) { const p = C39[ch]; for (let i = 0; i < 9; i++) { const bw = p[i] === "w" ? ww : nw; if (i % 2 === 0) g.fillRect(x, 3, bw, 38); x += bw; } x += nw; }
+}
+function claimCode(c) { return rwMakeCode(state.pid, c.item, c.units); }
+function currentCode() { return state.claims.length ? claimCode(state.claims[state.claims.length - 1]) : null; }
+function openShop(atBooth, booth) { shopAtBooth = !!atBooth; shopBooth = booth || null; confirmId = -1; selClaim = state.claims.length - 1; closeOvs(); renderShop(); openOv("ovShop"); }
 function claim(id) {
-  const it = REWARDS.items.find(x => x.id === id); if (!it || state.claimed.indexOf(id) >= 0) return;
-  if (state.coins < it.price || rwSpent(claimedMask()) + it.price > rwEarned(progress())) { toast("Not enough coins yet!", 2.5); return; }
-  state.coins -= it.price; state.claimed.push(id); confirmId = -1; save();
-  toast(it.emoji + " " + it.name + " claimed! Your QR code is ready 🎟️", 4); renderShop();
+  const it = REWARDS.items.find(x => x.id === id); if (!it) return;
+  const need = rwPriceUnits(it), pick = pickUnits(need);
+  if (pick.length < need) { toast("Not enough tokens yet!", 2.5); return; }
+  pick.forEach(u => state.spent.push(u.unit));
+  state.claims.push({ item: id, units: pick.map(u => u.unit).sort(), t: Date.now() });
+  selClaim = state.claims.length - 1; confirmId = -1; save();
+  toast(it.emoji + " " + it.name + "! The shopkeeper took " + rwFmt(need) + " " + tokWord(need) + ". Your QR code is ready 🎟️", 5); renderShop();
+  setTimeout(() => { const q = $("shopQr"); if (q && q.scrollIntoView) q.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
+}
+function tokenCards() {
+  let h = "", earned = [], locked = [];
+  TOKEN_TASKS.forEach(t => (taskDone(t.key) ? earned : locked).push(t));
+  earned.forEach(t => {
+    const mine = MY_UNITS.filter(u => u.key === t.key), n = mine.length, used = mine.filter(u => state.spent.indexOf(u.unit) >= 0).length, ser = mine[0].serial;
+    const st = used === n ? "<span class='tkstamp'>HANDED IN</span>" : used ? "<span class='tkstamp half'>" + rwFmt(n - used) + " LEFT</span>" : "";
+    h += "<div class='tk" + (used === n ? " used" : "") + "'><div class='tkh'><span class='tke'>" + t.emoji + "</span><span class='tkn'><b>" + t.name + "</b><small>" + t.how + "</small></span><span class='tkv'>🎫 " + rwFmt(n) + "</span></div><canvas class='tkbar' data-ser='" + ser + "'></canvas><div class='tks'>TOKEN #" + ser + "</div>" + st + "</div>";
+  });
+  if (locked.length) {
+    h += "<div class='tkhow'><b>Still to earn:</b>";
+    locked.forEach(t => { const p = taskProgress(t.key); h += "<div class='tkl'>🔒 " + t.emoji + " " + t.how + (p[1] > 1 ? " <i>(" + p[0] + " / " + p[1] + ")</i>" : "") + " <b>→ 🎫 " + t.tokens + "</b></div>"; });
+    h += "</div>";
+  }
+  return h;
 }
 function renderShop() {
-  $("shopTitle").textContent = shopAtBooth ? "🎁 Reward Shop - " + shopBooth.name : "🎟️ My clothes and QR code";
-  $("shopCoins").textContent = state.coins;
+  $("shopTitle").textContent = shopAtBooth ? "🎁 Reward Shop - " + shopBooth.name : "🎫 My tokens and QR codes";
+  const free = freeUnits().length; $("shopTok").textContent = rwFmt(free);
   const box = $("shopItems"); box.innerHTML = "";
   REWARDS.items.forEach(it => {
-    const got = state.claimed.indexOf(it.id) >= 0, can = state.coins >= it.price;
-    const row = document.createElement("div"); row.className = "shopItem" + (got ? " got" : "");
-    row.innerHTML = "<div class='si'>" + it.emoji + "</div><div class='sn'><b>" + it.name + "</b><small>🪙 " + it.price + (got ? " · yours ✔" : "") + "</small></div>";
+    const need = rwPriceUnits(it), can = free >= need, owned = state.claims.filter(c => c.item === it.id).length;
+    const row = document.createElement("div"); row.className = "shopItem" + (owned ? " got" : "");
+    row.innerHTML = "<div class='si'>" + it.emoji + "</div><div class='sn'><b>" + it.name + "</b><small>🎫 " + rwFmt(need) + " " + tokWord(need) + (owned ? " · you have " + owned + " ✔" : "") + "</small></div>";
     const b = document.createElement("button");
-    if (got) { b.textContent = "✔ Claimed"; b.disabled = true; }
-    else if (!shopAtBooth) { b.textContent = "Go to a 🎁 shop"; b.disabled = true; }
-    else if (!can) { b.textContent = "Need " + (it.price - state.coins) + " more"; b.disabled = true; }
-    else if (confirmId === it.id) { b.textContent = "Tap again to claim!"; b.className = "go sure"; b.onclick = () => claim(it.id); }
-    else { b.textContent = "Claim"; b.className = "go"; b.onclick = () => { confirmId = it.id; renderShop(); setTimeout(() => { if (confirmId === it.id) { confirmId = -1; if ($("ovShop").style.display === "flex") renderShop(); } }, 5000); }; }
+    if (!shopAtBooth) { b.textContent = "Go to a 🎁 shop"; b.disabled = true; }
+    else if (!can) { b.textContent = "Need " + rwFmt(need - free) + " more"; b.disabled = true; }
+    else if (confirmId === it.id) { b.textContent = "Tap again to hand over!"; b.className = "go sure"; b.onclick = () => claim(it.id); }
+    else { b.textContent = "Give " + rwFmt(need) + " " + tokWord(need); b.className = "go"; b.onclick = () => { confirmId = it.id; renderShop(); setTimeout(() => { if (confirmId === it.id) { confirmId = -1; if ($("ovShop").style.display === "flex") renderShop(); } }, 5000); }; }
     row.appendChild(b); box.appendChild(row);
   });
   const q = $("shopQr");
-  if (!state.claimed.length) { q.innerHTML = "<p class='qrnote'>Claim something and your QR code appears here 🎟️</p>"; return; }
-  q.innerHTML = "<canvas id='qrCv'></canvas><div class='qrcode'>Your code: <b>" + state.pid + "</b></div><p class='qrnote'>Show this QR code at our stall (" + REWARDS.event + ") to get your clothes! Keep using this same device and browser - your code is saved here.</p><button class='big' id='bQrSave'>💾 Save QR picture</button>";
-  drawQr($("qrCv"), currentCode(), 6);
-  $("bQrSave").onclick = () => { const c = document.createElement("canvas"); drawQr(c, currentCode(), 12); const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = "my-guildford-qr-" + state.pid + ".png"; document.body.appendChild(a); a.click(); a.remove(); };
+  if (!state.claims.length) q.innerHTML = "<p class='qrnote'>Give tokens to the shopkeeper and your QR code appears here 🎟️</p>";
+  else {
+    if (selClaim < 0 || selClaim >= state.claims.length) selClaim = state.claims.length - 1;
+    const c = state.claims[selClaim], it = REWARDS.items.find(x => x.id === c.item), by = {};
+    c.units.forEach(u => { const m = MY_UNITS.find(x => x.unit === u); by[m.key] = (by[m.key] || 0) + 1; });
+    const used = Object.keys(by).map(k => { const t = TOKEN_TASKS.find(x => x.key === k); return t.emoji + " #" + rwSerial(state.pid, k) + (by[k] === 1 && rwHalves(t.tokens) === 2 ? " (½)" : ""); }).join(" &nbsp; ");
+    let h = state.claims.length > 1 ? "<div class='chips'>" + state.claims.map((x, i) => "<button class='chip" + (i === selClaim ? " on" : "") + "' data-i='" + i + "'>" + REWARDS.items.find(y => y.id === x.item).emoji + " " + REWARDS.items.find(y => y.id === x.item).name + "</button>").join("") + "</div>" : "";
+    h += "<div class='qrhead'>🎟️ QR code for your <b>" + it.emoji + " " + it.name + "</b></div><canvas id='qrCv'></canvas><div class='qrcode'>Player: <b>" + state.pid + "</b></div><p class='qrnote'>Tokens handed in: " + used + "</p><p class='qrnote'>Show this QR code at our stall (" + REWARDS.event + ") to get your " + it.name + "! Each token works once, so a copy of the code won't work. Keep using this same device and browser - your codes are saved here.</p><button class='big' id='bQrSave'>💾 Save QR picture</button>";
+    q.innerHTML = h;
+    q.querySelectorAll(".chip").forEach(b => b.onclick = () => { selClaim = +b.dataset.i; renderShop(); });
+    drawQr($("qrCv"), claimCode(c), 6);
+    $("bQrSave").onclick = () => { const cv = document.createElement("canvas"); drawQr(cv, claimCode(c), 12); const a = document.createElement("a"); a.href = cv.toDataURL("image/png"); a.download = "my-guildford-qr-" + it.name.replace(/[^A-Za-z0-9]+/g, "-") + "-" + state.pid + ".png"; document.body.appendChild(a); a.click(); a.remove(); };
+  }
+  const tk = $("shopTokens"); tk.innerHTML = "<h3 class='tkt'>Your tokens</h3>" + tokenCards();
+  tk.querySelectorAll("canvas.tkbar").forEach(cv => drawBarcode(cv, cv.dataset.ser));
 }
 $("bQR").addEventListener("click", () => { if ($("ovShop").style.display === "flex") closeOvs(); else openShop(false); });
 
@@ -3750,7 +3857,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-window.__game = { rewardObjs: rewardObjs, openShop: openShop, claim: claim, progress: progress, claimedMask: claimedMask, RUNS: RUNS, TOTALS: { rings: TOTAL_RINGS, ducks: TOTAL_DUCKS, foods: TOTAL_FOOD, schools: TOTAL_SCHOOLS }, REWARD: REWARD, currentCode: () => currentCode(), houseObjs: houseObjs, sleep: sleep, chooseHome: chooseHome, startSleep: startSleep, daylight: daylight, renderer: renderer, state: state, player: player, run: run, teleport: teleport, interact: interact, onSpace: onSpace, TRACK: TRACK, scene: scene, ringObjs: ringObjs, duckObjs: duckObjs, shopObjs: shopObjs, schoolObjs: schoolObjs, start: () => { started = true; closeOvs(); }, setCam: (y, p, d) => { camYaw = y; camPitch = p; camDist = d; }, drawMap: drawMap };
+window.__game = { rewardObjs: rewardObjs, openShop: openShop, claim: claim, taskDone: taskDone, freeUnits: freeUnits, walletUnits: walletUnits, checkTokens: checkTokens, MY_UNITS: MY_UNITS, claimCode: claimCode, TOKEN_TASKS: TOKEN_TASKS, pickUnits: pickUnits, taskProgress: taskProgress, RUNS: RUNS, TOTALS: { rings: TOTAL_RINGS, ducks: TOTAL_DUCKS, foods: TOTAL_FOOD, schools: TOTAL_SCHOOLS }, REWARD: REWARD, currentCode: () => currentCode(), houseObjs: houseObjs, sleep: sleep, chooseHome: chooseHome, startSleep: startSleep, daylight: daylight, renderer: renderer, state: state, player: player, run: run, teleport: teleport, interact: interact, onSpace: onSpace, TRACK: TRACK, scene: scene, ringObjs: ringObjs, duckObjs: duckObjs, shopObjs: shopObjs, schoolObjs: schoolObjs, start: () => { started = true; closeOvs(); }, setCam: (y, p, d) => { camYaw = y; camPitch = p; camDist = d; }, drawMap: drawMap };
 </script>
 </body>
 </html>
