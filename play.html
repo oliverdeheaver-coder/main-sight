@@ -59,8 +59,11 @@ window.addEventListener("error", function (e) {
   .shopItem button.go { background:#2fb85a; color:#fff; cursor:pointer; } .shopItem button.go.sure { background:#ff8a1f; }
   #shopQr { text-align:center; margin-top:8px; } #shopQr canvas { width:min(250px,64vw); height:auto; image-rendering:pixelated; border-radius:10px; background:#fff; }
   .qrcode { font-size:18px; margin-top:6px; } .qrcode b { letter-spacing:3px; color:var(--gold); } .qrnote { font-size:14px; opacity:.9; margin:6px 0; }
+  #guide { position:fixed; left:50%; bottom:176px; transform:translateX(-50%); display:none; z-index:6; background:rgba(58,42,116,.94); border:2px solid #ffd54a; border-radius:24px; padding:6px 16px 6px 12px; font-weight:800; font-size:15px; text-align:center; max-width:92vw; pointer-events:none; align-items:center; gap:10px; }
+  #guide svg { vertical-align:middle; margin-right:8px; flex:none; } #guide span { vertical-align:middle; }
+  @media (max-width:640px) { #tokPop { padding:12px 18px; font-size:14px; } }
   #tokPop { position:fixed; left:50%; top:34%; transform:translate(-50%,-50%) scale(.5); opacity:0; pointer-events:none; z-index:18; text-align:center; background:linear-gradient(135deg,#ffe27a,#ff9f1c); color:#3a2300; border-radius:24px; padding:16px 30px; font-weight:900; box-shadow:0 10px 40px rgba(0,0,0,.55); max-width:88vw; }
-  #tokPop.show { animation:tokpop 5s ease both; }
+  #tokPop.show { animation:tokpop 8s ease both; }
   @keyframes tokpop { 0% { opacity:0; transform:translate(-50%,-50%) scale(.5); } 8% { opacity:1; transform:translate(-50%,-50%) scale(1.1); } 13% { transform:translate(-50%,-50%) scale(1); } 85% { opacity:1; transform:translate(-50%,-50%) scale(1); } 100% { opacity:0; transform:translate(-50%,-50%) scale(1); } }
   #shopEvent { background:#3a2a74; border:2px solid #ffd54a; border-radius:12px; padding:8px 12px; margin:6px 0 8px; font-size:14.5px; font-weight:700; line-height:1.4; }
   .tkt { margin:16px 0 6px; font-size:17px; color:var(--gold); }
@@ -94,6 +97,7 @@ window.addEventListener("error", function (e) {
     #runBox { top:auto; bottom:215px; width:80vw; }
     #toasts { top:auto; bottom:290px; }
     #prompt { bottom:190px; font-size:14px; max-width:92vw; }
+    #guide { bottom:238px; font-size:13px; }
   }
 </style>
 </head>
@@ -123,6 +127,7 @@ window.addEventListener("error", function (e) {
 <div id="joy"><i></i></div>
 <button class="mb" id="bJump">JUMP</button><button class="mb" id="bE">E</button><button class="mb" id="bF">F</button>
 
+<div id="guide"><svg id="gArr" viewBox="0 0 24 24" width="26" height="26"><path d="M12 2 L21 21 L12 16 L3 21Z" fill="#ffd54a" stroke="#3a2300" stroke-width="1.6" stroke-linejoin="round"/></svg><span id="gTxt"></span></div>
 <div id="tokPop"></div>
 <div class="overlay" id="ovHelp"><div class="card">
   <h1>🗺️ World Exploring Guildford</h1>
@@ -3333,7 +3338,7 @@ const TOTAL_RINGS = ringObjs.length, TOTAL_DUCKS = duckObjs.length, TOTAL_FOOD =
 
 // ---------------------------------------------------------------- saved progress
 const SAVE_KEY = "world_exploring_guildford_v1";
-const state = { coins: 0, ducks: [], foods: [], rings: {}, schools: [], level: 0, energy: 100, best: {}, topicDone: {}, bonus: {}, home: null, clock: 14.5, pid: null, spent: [], claims: [], tokSeen: {} };
+const state = { coins: 0, ducks: [], foods: [], rings: {}, schools: [], level: 0, energy: 100, best: {}, topicDone: {}, bonus: {}, home: null, clock: 14.5, pid: null, spent: [], claims: [], tokEarned: {}, tokVoid: {}, tokVer: 0 };
 try { const s = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); if (s && typeof s === "object") Object.assign(state, s); } catch (e) { }
 let saveTimer = 0;
 function save() { checkTokens(); try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { } }
@@ -3355,7 +3360,9 @@ function newPid() { const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; let s = ""; co
 if (!state.pid || typeof state.pid !== "string") state.pid = newPid();
 if (!Array.isArray(state.spent)) state.spent = [];
 if (!Array.isArray(state.claims)) state.claims = [];
-if (!state.tokSeen || typeof state.tokSeen !== "object") state.tokSeen = {};
+if (!state.tokEarned || typeof state.tokEarned !== "object") state.tokEarned = {};
+if (!state.tokVoid || typeof state.tokVoid !== "object") state.tokVoid = {};
+delete state.tokSeen;   // field from the first token version
 delete state.claimed;   // field from the old coins version
 const TOKEN_TASKS = REWARDS.tokens;
 const MY_UNITS = rwUnits(state.pid);   // every token half this player can ever own - each has its own serial/barcode
@@ -3369,7 +3376,7 @@ function taskProgress(key) {
   return [state.best[key] ? 1 : 0, 1];   // a Fun Run (r1, r2, r5): won at least once
 }
 function taskDone(key) { const p = taskProgress(key); return p[0] >= p[1]; }
-function walletUnits() { return MY_UNITS.filter(u => taskDone(u.key)).map(u => Object.assign({ spent: state.spent.indexOf(u.unit) >= 0 }, u)); }
+function walletUnits() { return MY_UNITS.filter(u => state.tokEarned[u.key]).map(u => Object.assign({ spent: state.spent.indexOf(u.unit) >= 0 }, u)); }
 function freeUnits() { return walletUnits().filter(u => !u.spent); }
 function tokWord(units) { return units === 2 ? "token" : "tokens"; }
 // the shopkeeper's pick: use up half-used tokens first, then the smallest, so nothing is wasted
@@ -3384,13 +3391,13 @@ function tokenPop(t) {
   const n = rwHalves(t.tokens), el = $("tokPop");
   el.innerHTML = "<div style='font-size:38px'>🎫</div><div style='font-size:21px'>TOKEN EARNED!</div><div style='font-size:16px;font-weight:700;margin-top:2px'>" + t.emoji + " " + t.name + " &nbsp;+" + (n === 1 ? "half a token" : n / 2 + (n === 2 ? " token" : " tokens")) + "</div><div style='font-size:13px;font-weight:600;margin-top:4px'>Swap it at a pink 🎁 Reward Shop</div><div style='font-size:13px;font-weight:800;margin-top:8px;padding-top:8px;border-top:2px solid rgba(58,35,0,.35)'>" + rwEventMessage() + "</div>";
   el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
-  toast("🎫 Token earned: " + t.emoji + " " + t.name + "! You now have " + rwFmt(freeUnits().length) + " token" + (freeUnits().length === 2 ? "" : "s"), 6); if (rwEventStatus() === "before") toast(rwEventMessage(), 9);
 }
-// announces a token the moment its task is finished (called from save(), which every progress event uses)
-function checkTokens(silent) {
-  TOKEN_TASKS.forEach(t => { if (taskDone(t.key) && !state.tokSeen[t.key]) { state.tokSeen[t.key] = 1; if (!silent) tokenPop(t); } });
+// A token is earned the moment its task is finished (called from save(), which every progress event uses).
+// Nobody starts with a token: anything already finished when the token system first meets a saved game does not count.
+function checkTokens() {
+  TOKEN_TASKS.forEach(t => { if (!state.tokEarned[t.key] && !state.tokVoid[t.key] && taskDone(t.key)) { state.tokEarned[t.key] = 1; tokenPop(t); } });
 }
-checkTokens(true);
+if (state.tokVer !== 2) { state.tokVer = 2; state.tokEarned = {}; state.tokVoid = {}; TOKEN_TASKS.forEach(t => { if (taskDone(t.key)) state.tokVoid[t.key] = 1; }); }
 
 // ---------------------------------------------------------------- the player (blue "1 ODH" cap, black vest)
 const avatar = makeFigure(0x1f7ad6, 0x16181f, 0xf0d5bd, 0x1c4ccc);
@@ -3728,15 +3735,16 @@ function claim(id) {
   setTimeout(() => { const q = $("shopQr"); if (q && q.scrollIntoView) q.scrollIntoView({ behavior: "smooth", block: "nearest" }); }, 60);
 }
 function tokenCards() {
-  let h = "", earned = [], locked = [];
-  TOKEN_TASKS.forEach(t => (taskDone(t.key) ? earned : locked).push(t));
+  let h = "", earned = [], locked = [], voided = [];
+  TOKEN_TASKS.forEach(t => (state.tokEarned[t.key] ? earned : state.tokVoid[t.key] ? voided : locked).push(t));
   earned.forEach(t => {
     const mine = MY_UNITS.filter(u => u.key === t.key), n = mine.length, used = mine.filter(u => state.spent.indexOf(u.unit) >= 0).length, ser = mine[0].serial;
     const st = used === n ? "<span class='tkstamp'>HANDED IN</span>" : used ? "<span class='tkstamp half'>" + rwFmt(n - used) + " LEFT</span>" : "";
     h += "<div class='tk" + (used === n ? " used" : "") + "'><div class='tkh'><span class='tke'>" + t.emoji + "</span><span class='tkn'><b>" + t.name + "</b><small>" + t.how + "</small></span><span class='tkv'>🎫 " + rwFmt(n) + "</span></div><canvas class='tkbar' data-ser='" + ser + "'></canvas><div class='tks'>TOKEN #" + ser + "</div>" + st + "</div>";
   });
-  if (locked.length) {
+  if (locked.length || voided.length) {
     h += "<div class='tkhow'><b>Still to earn:</b>";
+    voided.forEach(t => { h += "<div class='tkl'>✖ " + t.emoji + " " + t.how + " <i>(finished before tokens began, so no token)</i></div>"; });
     locked.forEach(t => { const p = taskProgress(t.key); h += "<div class='tkl'>🔒 " + t.emoji + " " + t.how + (p[1] > 1 ? " <i>(" + p[0] + " / " + p[1] + ")</i>" : "") + " <b>→ 🎫 " + t.tokens + "</b></div>"; });
     h += "</div>";
   }
@@ -3775,6 +3783,29 @@ function renderShop() {
   tk.querySelectorAll("canvas.tkbar").forEach(cv => drawBarcode(cv, cv.dataset.ser));
 }
 $("bQR").addEventListener("click", () => { if ($("ovShop").style.display === "flex") closeOvs(); else openShop(false); });
+
+// ---------------------------------------------------------------- guide: gold arrows to the nearest Reward Shop while you hold a whole token or more
+const MIN_PRICE_UNITS = Math.min.apply(null, REWARDS.items.map(rwPriceUnits)), GUIDE_N = 16, guideArrows = [];
+{ const geo = new THREE.CircleGeometry(2.2, 3), gm = new THREE.MeshBasicMaterial({ color: 0xffd54a, side: THREE.DoubleSide, transparent: true, opacity: 0.95, depthWrite: false });
+  for (let i = 0; i < GUIDE_N; i++) { const g = new THREE.Group(), m = new THREE.Mesh(geo, gm); m.rotation.x = -Math.PI / 2; m.scale.set(1, 1.1, 1); g.add(m); g.visible = false; scene.add(g); guideArrows.push(g); } }
+let guideTxt = "";
+function updateGuide(t) {
+  const free = freeUnits().length, el = $("guide");
+  let best = null, bd = 1e9;
+  if (started && !anyOverlay() && !sleep.house && free >= MIN_PRICE_UNITS) for (const r of rewardObjs) { const d = Math.hypot(r.x - player.x, r.z - player.z); if (d < bd) { bd = d; best = r; } }
+  if (!best || bd < 16) { for (const g of guideArrows) g.visible = false; if (el.style.display !== "none") el.style.display = "none"; return; }
+  const dx = best.x - player.x, dz = best.z - player.z, ux = dx / bd, uz = dz / bd, ang = Math.atan2(-dz, dx), SP = 6, START = 5, LIM = Math.min(bd - 8, 90), ph = (t * 1.4) % 1;
+  for (let i = 0; i < GUIDE_N; i++) {
+    const g = guideArrows[i], s = START + (i + ph) * SP;
+    if (s > LIM) { g.visible = false; continue; }
+    const x = player.x + ux * s, z = player.z + uz * s;
+    g.position.set(x, groundH(x, z) + 0.5, z); g.rotation.y = ang; g.visible = true;
+  }
+  const secs = bd / WALK, eta = secs < 90 ? Math.max(5, Math.round(secs / 5) * 5) + " seconds" : Math.round(secs / 60) + " minutes";
+  const txt = "You have " + rwFmt(free) + " token" + (free === 2 ? "" : "s") + "! Follow the gold arrows to the 🎁 Reward Shop - " + best.name + " (about " + eta + ")";
+  el.style.display = "block"; $("gArr").style.transform = "rotate(" + (-(Math.atan2(dx, dz) - camYaw)) + "rad)";
+  if (txt !== guideTxt) { guideTxt = txt; $("gTxt").textContent = txt; }
+}
 
 // ---------------------------------------------------------------- teleport menu
 function teleport(x, z) {
@@ -3860,7 +3891,7 @@ function frame(now) {
   if (fpsT > 2.5) { const fps = fpsN / fpsT; fpsN = 0; fpsT = 0;
     if (fps < 26 && pixRatio > 0.55) { pixRatio = Math.max(0.55, pixRatio * 0.8); resize(); }
     else if (fps > 56 && pixRatio < MAX_RATIO) { pixRatio = Math.min(MAX_RATIO, pixRatio * 1.15); resize(); } }
-  realDt = Math.min(0.25, raw); update(dt, tAcc); collect(dt, tAcc); updatePrompt();
+  realDt = Math.min(0.25, raw); update(dt, tAcc); collect(dt, tAcc); updatePrompt(); updateGuide(tAcc);
   // labels: keep them readable and hide the far ones
   for (const l of labels) {
     const d = camera.position.distanceTo(l.s.position);
